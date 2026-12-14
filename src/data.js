@@ -1,4 +1,4 @@
-import {S,db,api,settings,all,flag,lang,url,hydratePortraits,clearPortraits} from '../assets/js/core.js';
+import {S,getPref,db,api,settings,all,flag,lang,url,hydratePortraits,clearPortraits} from '../assets/js/core.js';
 import {aggregate,overs} from '../assets/js/stats.js';
 
 const roles={batter:'Batsman',bowler:'Bowler',all_rounder:'All-Rounder',wicket_keeper:'Wicketkeeper'};
@@ -116,7 +116,7 @@ export async function loadPortal(){
     clubSettings:{clubName:c.brand_name,clubNameUr:c.brand_name_ur,shortName:c.brand_name,logoUrl:url(c.logo_url),
       tagline:c.headline,taglineUr:c.headline_ur,description:pages.about||c.subtitle,descriptionUr:pages.about_ur||c.subtitle_ur,
       city:c.office_address,homeGround:pages.ground||c.office_address,foundedYear:pages.year||'2016'},
-    websiteSettings:{themeMode:(f.theme_switch!==false && localStorage.getItem('hm-mode-'+(pages.mode||c.default_theme)))||pages.mode||c.default_theme||'light',
+    websiteSettings:{themeMode:(f.theme_switch!==false && getPref('theme'))||pages.mode||c.default_theme||'light',
       primaryColor:pages.primary||'#2C1208',secondaryColor:pages.gold||'#EAB308',accentColor:'#9A3412',
       menuLayout:'horizontal',heroPosterUrl:url(pages.banner),bilingualEnabled:f.language_switch!==false,
       maintenanceMode:f.maintenance,pageToggles:{...f,roster:f.squad,live_score:f.live,statistics:f.stats,gallery:f.moments},

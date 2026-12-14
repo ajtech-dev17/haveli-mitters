@@ -1,6 +1,6 @@
 import {ordered} from '../assets/js/home-order.js';
 import {Ticker,MatchDesk,FormBook,Spotlight,Awards} from './extras.jsx';
-import {S,DEVELOPER,developer} from '../assets/js/core.js';
+import {S,DEVELOPER,developer,setPref} from '../assets/js/core.js';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import {loadPortal, watchPortal, submitEntry} from './data.js';
@@ -1921,11 +1921,14 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
           <button
             type="button"
             style={state.websiteSettings.pageToggles.theme_switch===false?{display:"none"}:{}} onClick={toggleTheme}
-            title="Toggle Light / Dark Mode"
-            aria-label="Toggle Light / Dark Mode"
+            title={state.websiteSettings.themeMode==='dark'?'Switch to light mode':'Switch to dark mode'}
+            aria-label={lang==='ur'?'ڈارک موڈ':'Dark mode'} role="switch" aria-checked={state.websiteSettings.themeMode==='dark'}
+            data-mode-switch=""
             className="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-amber-200 flex items-center justify-center border border-white/15"
           >
-            <Icon name={state.websiteSettings.themeMode === 'dark' ? 'sun' : 'moon'} size={16} />
+            <Icon name={state.websiteSettings.themeMode === 'dark' ? 'moon' : 'sun'} size={17} />
+            <span>{state.websiteSettings.themeMode==='dark'?(lang==='ur'?'ڈارک':'Dark'):(lang==='ur'?'لائٹ':'Light')}</span>
+            <i aria-hidden="true"/>
           </button>
         </div>
       );
@@ -2159,7 +2162,7 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
                   </button>}
                 </div>}
                 {liveMatch && (
-                  <div className="rounded-3xl bg-black/45 backdrop-blur-md border border-amber-400/40 p-5 space-y-4 shadow-2xl">
+                  <div className="hm-live-panel rounded-3xl bg-black/45 backdrop-blur-md border border-amber-400/40 p-5 space-y-4 shadow-2xl">
                     <div className="flex items-center justify-between gap-2">
                       <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-black text-[10px] uppercase ${liveMatch.status === 'Live' ? 'bg-red-600 text-white' : 'bg-emerald-600 text-white'}`}>
                         {liveMatch.status === 'Live' && <span className="w-2 h-2 rounded-full bg-white live-dot" />} {translateStatus(lang, liveMatch.status)}
@@ -2271,7 +2274,7 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
                         <div className="text-xs font-extrabold text-emerald-700 dark:text-emerald-400 truncate">{m.resultSummary}</div>
                       </div>
                       <div className="flex items-center gap-1.5 shrink-0">
-                        <button type="button" onClick={() => navigate(`#/match/${m.id}`)} className="px-3 py-2 rounded-xl bg-white/10 text-white font-black text-xs">{I18N[lang].scorecardBtn}</button>
+                        <button type="button" onClick={() => navigate(`#/match/${m.id}`)} className="px-3 py-2 rounded-xl bg-[var(--hm-surface)] font-black text-xs">{I18N[lang].scorecardBtn}</button>
                         <button type="button" onClick={() => onShareMatch(m)} aria-label="Share Scorecard" className="px-3 py-2 rounded-xl bg-amber-400 text-stone-950 font-black text-xs flex items-center justify-center">
                           <Icon name="share" size={14} />
                         </button>
@@ -3661,11 +3664,14 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
         };
       }, []);
 
-      useEffect(() => {
+      React.useLayoutEffect(() => {
         const root = document.documentElement;
 
         if (state.websiteSettings.themeMode === 'dark') root.classList.add('dark');
         else root.classList.remove('dark');
+        const dark=state.websiteSettings.themeMode==='dark';
+        root.dataset.theme=dark?'dark':'light';
+        root.style.colorScheme=root.dataset.theme;
         root.style.setProperty('--hm-primary', state.websiteSettings.primaryColor);
         root.style.setProperty('--hm-secondary', state.websiteSettings.secondaryColor);
         const primary=state.websiteSettings.primaryColor, gold=state.websiteSettings.secondaryColor;
@@ -3673,6 +3679,9 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
         root.style.setProperty('--hm-accent',primary);
         root.style.setProperty('--hm-text-accent',root.classList.contains('dark')?gold:primary);
         root.style.setProperty('--hm-surface',root.classList.contains('dark')?'color-mix(in srgb,'+primary+' 24%,#060809)':'color-mix(in srgb,'+primary+' 5%,white)');
+        root.style.setProperty('--hm-card',dark?'color-mix(in srgb,'+primary+' 30%,#10161c)':'color-mix(in srgb,'+primary+' 2%,white)');
+        root.style.setProperty('--hm-border',dark?'color-mix(in srgb,'+gold+' 18%,#131b21)':'color-mix(in srgb,'+primary+' 20%,white)');
+        root.style.setProperty('--hm-muted',dark?'#b9c8d0':'#475569');
         root.dataset.motion=S.config.clubPages?.motion||'on';
       }, [state.websiteSettings]);
 
@@ -3796,7 +3805,7 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
           lang={lang}
           setLang={setLang}
           toggleTheme={() => {
-            localStorage.setItem('hm-mode-'+(S.config.clubPages?.mode||S.config.default_theme),state.websiteSettings.themeMode==='dark'?'light':'dark');
+            setPref('theme',state.websiteSettings.themeMode==='dark'?'light':'dark');
             setState((p) => ({
               ...p,
               websiteSettings: { ...p.websiteSettings, themeMode: p.websiteSettings.themeMode === 'dark' ? 'light' : 'dark' },

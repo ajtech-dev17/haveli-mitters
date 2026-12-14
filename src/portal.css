@@ -123,3 +123,41 @@ body:has(#hm-phone[open]){overflow:hidden}
 .hm-menu-prefs>div{justify-content:space-between}
 .hm-more>div{background:var(--hm-primary-deep);max-height:75dvh;overflow:auto;inset-inline-end:0;inset-inline-start:auto}
 @media(max-height:460px){#hm-phone .hm-sheet{gap:6px;padding-block:6px}.hm-menu-prefs{padding-top:4px}}
+/* Public theme switch and paired colour surfaces */
+button[data-mode-switch]{display:inline-flex;align-items:center;gap:6px;width:auto;height:40px;padding:0 10px;font-size:12px;font-weight:800;white-space:nowrap}
+button[data-mode-switch] i{display:flex;align-items:center;width:28px;height:16px;border-radius:16px;padding:2px;background:#ffffff45}
+button[data-mode-switch] i:after{content:'';width:12px;height:12px;border-radius:50%;background:white}
+button[data-mode-switch][aria-checked=true] i{background:var(--hm-secondary);justify-content:flex-end}
+button[data-mode-switch][aria-checked=true] i:after{background:#071216}
+html:not(.dark) .hm-home{
+ --hm-surface:color-mix(in srgb,var(--hm-primary) 8%,#fafffe);
+ --hm-card:color-mix(in srgb,var(--hm-primary) 3%,white);
+ --hm-text-accent:color-mix(in srgb,var(--hm-primary) 80%,#081621);
+ --hm-muted:color-mix(in srgb,var(--hm-primary) 38%,#46545e);
+ --hm-border:color-mix(in srgb,var(--hm-primary) 19%,white);
+ background:var(--hm-surface);color:var(--hm-text-accent)
+}
+html:not(.dark) .hm-home .hm-hero{
+ color:var(--hm-text-accent);
+ background:radial-gradient(ellipse at 80% 40%,color-mix(in srgb,var(--hm-secondary) 35%,transparent),transparent 54%),linear-gradient(120deg,var(--hm-card),color-mix(in srgb,var(--hm-primary) 15%,white))
+}
+html:not(.dark) .hm-home .hm-hero:before{background:repeating-radial-gradient(circle at 79% 45%,transparent 0 46px,var(--hm-border) 47px,transparent 48px 77px);opacity:.6}
+html:not(.dark) .hm-copy h1{text-shadow:none}
+html:not(.dark) .hm-home :is(.hm-kicker,.hm-copy strong,.hm-fixture span){color:var(--hm-text-accent)}
+html:not(.dark) .hm-home :is(.hm-copy p,.hm-fixture small){color:var(--hm-muted)}
+html:not(.dark) .hm-home :is(.hm-actions button,.hm-fixture){color:var(--hm-text-accent);background:var(--hm-card);border-color:var(--hm-border);box-shadow:0 6px 20px #102c3010}
+html:not(.dark) .hm-home .hm-actions button:first-child{background:var(--hm-text-accent);color:white}
+html:not(.dark) .hm-home .hm-photo{opacity:.25}
+html:not(.dark) .hm-home select{color-scheme:light}
+.hm-hero .hm-live-panel{background:var(--hm-primary-deep);color:white}
+html.dark .hm-home .hm-hero{background:radial-gradient(ellipse at 78% 26%,color-mix(in srgb,var(--hm-primary) 77%,#071017),transparent 64%),linear-gradient(125deg,#080e15,var(--hm-surface))}
+html:not(.dark) #hm-phone{background:var(--hm-card);color:var(--hm-primary-deep)}
+html:not(.dark) #hm-phone .hm-sheet{background:linear-gradient(var(--hm-surface),var(--hm-card))}
+html:not(.dark) #hm-phone :is(input,.hm-sheet-brand button,.hm-menu-prefs button[data-mode-switch]){background:var(--hm-surface);color:var(--hm-primary-deep);border:1px solid var(--hm-border)}
+html:not(.dark) #hm-phone input::placeholder{color:var(--hm-muted)}
+html:not(.dark) #hm-phone nav small{color:var(--hm-primary);border-color:var(--hm-border)}
+html:not(.dark) #hm-phone nav button:not([aria-current]):hover{background:var(--hm-surface)}
+html:not(.dark) #hm-phone .hm-menu-prefs{border-color:var(--hm-border)}
+html:not(.dark) #hm-phone button[data-mode-switch] i{background:#64748b}
+html:not(.dark) .hm-home .hm-tabs [aria-pressed=true],html:not(.dark) .hm-home .hm-desk a{background:var(--hm-text-accent);color:white}
+@media(min-width:1024px) and (max-width:1199px){header button[data-mode-switch] span{display:none}}
