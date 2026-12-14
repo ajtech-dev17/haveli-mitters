@@ -11,6 +11,7 @@ import {
   e,
   n,
   local,
+  lang,
   url,
   date,
   db,
@@ -170,7 +171,7 @@ export async function start(list) {
       <div class="admin-body"><header class="admin-top">
        <div class="desk-title"><small>${t("Captain’s desk")}</small><h2 id="admin-title">${t("Dashboard")}</h2></div>
        <div class="desk-tools">${toolsBar()}</div>
-       <div id="primary-actions" role="toolbar" aria-label="Main actions" hidden></div>
+       <div id="record-tools" hidden></div><div id="primary-actions" role="toolbar" aria-label="Main actions" hidden></div>
       </header><div class="admin-content" id="content"></div></div></div>`;
   mountWorkspace(sections);
   bindCommon();
@@ -203,6 +204,8 @@ export async function start(list) {
   render();
 }
 function render() {
+  $("#record-tools").replaceChildren();
+  $("#record-tools").hidden=true;
   stopExtra?.();
   stopExtra = null;
   $("#admin-title").textContent = t(sections.find((s) => s[0] === tab)[1]);
@@ -272,12 +275,19 @@ function collection() {
       : S[table];
   $("#content").innerHTML =
     `<div class="toolbar"><input id="admin-search" type="search" placeholder="${t("Search records")}" aria-label="${t("Search records")}"><select id="publication" aria-label="${t("Status")}"><option value="">${t("All")}</option><option value="live">${t("Published")}</option><option value="draft">${t("Draft")}</option></select><button class="btn" id="add">${t(tab === "players" ? "Add player" : tab === "matches" ? "Add match" : tab === "moments" ? "Add moment" : "Add media")} +</button></div><div class="admin-card" id="records"></div>`;
+  const tools=$("#record-tools");
+  tools.append($("#admin-search").closest(".toolbar"));
+  tools.hidden=false;
+  const search=$("#admin-search");
+  search.placeholder=lang()==="ur"?"تلاش کریں":({players:"Search name, #jersey or role",matches:"Search opponent, venue or date",media:"Search media or category",moments:"Search gallery or album"})[tab];
+  const clean=v=>String(v??"").toLowerCase().normalize("NFKC").replace(/[۰-۹٠-٩]/g,c=>c.charCodeAt(0)%16).trim();
   function draw() {
-    const q = $("#admin-search").value.toLowerCase(),
+    const q = clean(search.value),
       pub = $("#publication").value;
     const list = items.filter(
       (x) =>
-        JSON.stringify(x).toLowerCase().includes(q) &&
+        q.split(/\s+/).every(w=>/^#\d+$/.test(w)?String(x.jersey)===w.slice(1):
+          clean([x.name,x.name_ur,x.jersey,x.role,x.opponent,x.opponent_ur,x.starts_at,x.venue,x.venue_ur,x.season,x.status,x.title,x.title_ur,x.category,x.kind,x.description].join(" ")).includes(w)) &&
         (!pub || x.published === (pub === "live")),
     );
     if(table==="players"){
@@ -287,7 +297,7 @@ function collection() {
       summary.textContent=items.some(x=>!("in_squad" in x))?"Squad field unavailable. Run sql/HM-Upgrade.sql in Supabase, then reload.":("Playing XI · "+n+"/11 active published players selected. "+(n>11?"Uncheck "+(n-11)+" to choose the exact XI.":n<11?"Select "+(11-n)+" more.":"Lineup complete."));
     }
     $("#records").innerHTML = list.length
-      ? `<div class="table-wrap"><table><thead><tr><th>${t("Name")}</th><th>${t("Status")}</th>${table === "players" ? `<th>${t("In Squad")}</th>` : ""}<th>${t("Date")}</th><th>${t("Edit")}</th></tr></thead><tbody>${list.map((x) => `<tr><td><strong>${e(local(x, table === "players" ? "name" : table === "matches" ? "opponent" : "title"))}</strong><br><small>${e(table === "players" ? "#" + x.jersey + " · " + t(x.role) : table === "matches" ? x.season + " · " + t(x.status) : t(x.kind) + " · " + t(x.category))}</small></td><td><span class="badge">${t(x.published ? "Published" : "Draft")}</span></td>${table === "players" ? `<td><label><input type="checkbox" data-squad-toggle="${x.id}" ${x.inSquad !== false ? "checked" : ""}> <span class="sr-only">${t("In Squad")}</span></label></td>` : ""}<td>${date(x.starts_at || x.created_at, true)}</td><td><button class="text-btn" data-edit="${x.id}">${t("Edit")} →</button></td></tr>`).join("")}</tbody></table></div>`
+      ? `<div class="table-wrap"><table><thead><tr><th>${t("Name")}</th><th>${t("Status")}</th>${table === "players" ? `<th>${t("In Squad")}</th>` : ""}<th>${t("Date")}</th><th>${t("Edit")}</th></tr></thead><tbody>${list.map((x) => `<tr><td><strong>${e(local(x, table === "players" ? "name" : table === "matches" ? "opponent" : "title"))}</strong><br><small>${e(table === "players" ? "#" + x.jersey + " · " + t(x.role) : table === "matches" ? x.season + " · " + t(x.status) : t(x.kind) + " · " + t(x.category))}</small></td><td><span class="badge">${t(x.published ? "Published" : "Draft")}</span></td>${table === "players" ? `<td><label><input type="checkbox" data-squad-toggle="${x.id}" ${x.inSquad !== false ? "checked" : ""}> <span>${t("In Squad")}</span></label></td>` : ""}<td>${date(x.starts_at || x.created_at, true)}</td><td><button class="text-btn" data-edit="${x.id}">${t("Edit")} →</button></td></tr>`).join("")}</tbody></table></div>`
       : empty(q ? "Nothing matches your search" : "No records yet");
     $$("[data-edit]").forEach(
       (b) =>
@@ -324,8 +334,9 @@ function collection() {
         };
       });
   }
-  $("#admin-search").oninput = draw;
-  $("#publication").onchange = draw;
+  const filterChanged=()=>{draw();window.scrollTo({top:0,behavior:"instant"})};
+  search.oninput=filterChanged;
+  $("#publication").onchange=filterChanged;
   $("#add").onclick = () =>
     editor(table, {
       kind: tab === "moments" ? "moment" : "audio",

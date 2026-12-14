@@ -68,3 +68,36 @@ dialog.hm-contact::backdrop{background:#050a16ad;backdrop-filter:blur(5px)}
 .hm-contact button{border-radius:50%;background:#ffffff19;color:white;font-size:24px;width:38px;height:38px;cursor:pointer;border:0}
 .hm-contact iframe{display:block;width:100%;height:min(730px,calc(92dvh - 62px));border:0}
 body:has(.hm-contact[open]){overflow:hidden}
+.hm-home{
+ --hm-surface:color-mix(in srgb,var(--hm-primary) 58%,#050d10);
+ --hm-card:color-mix(in srgb,var(--hm-primary) 78%,#19262b);
+ --hm-text-accent:var(--hm-secondary);
+ --hm-muted:color-mix(in srgb,var(--hm-primary) 18%,white);
+ --hm-border:color-mix(in srgb,var(--hm-secondary) 20%,transparent);
+ background:linear-gradient(180deg,var(--hm-primary-deep),var(--hm-surface) 42rem,var(--hm-primary-deep));color:#f8fffc;min-height:100dvh
+}
+html.dark .hm-home{--hm-surface:color-mix(in srgb,var(--hm-primary) 24%,#06090e);--hm-card:color-mix(in srgb,var(--hm-primary) 38%,#0f171e)}
+.hm-home .hm-hero{border-bottom:0}
+.hm-home .hm-hero:after{position:absolute;inset:0;content:'';pointer-events:none;background:linear-gradient(transparent 78%,var(--hm-surface));z-index:-1}
+.hm-home .hm-hero+div{margin-top:0!important;padding-top:20px;background:transparent}
+.hm-home .hm-numbers>div,.hm-home .hm-extra{box-shadow:inset 0 1px 0 #ffffff0c,0 10px 24px #0001}
+.hm-home select{color-scheme:dark}
+.hm-home .hm-copy h1{letter-spacing:-.035em;overflow-wrap:anywhere}
+[dir=rtl] .hm-home .hm-copy h1{letter-spacing:normal}
+.hm-home .hm-actions button:first-child,.hm-home .hm-tabs button[aria-pressed=true]{color:#101710}
+.hm-lineup .hm-captain-label{max-width:calc(100% - 24px);flex-wrap:wrap;pointer-events:none}
+.hm-lineup .hm-captain-label>span:first-child{background:var(--hm-secondary);color:#121610}
+.hm-lineup .hm-captain-label>span:last-child{color:var(--hm-secondary);background:var(--hm-primary-deep)}
+.hm-lineup .hm-captain{background:var(--hm-primary-deep);border-color:var(--hm-secondary)}
+.hm-lineup .hm-captain>div:last-child{align-self:stretch;max-width:calc(100% - 20px)}
+.hm-lineup .hm-captain>div:last-child>div:first-child{flex:1}
+.hm-lineup button{min-width:0}
+.hm-home .hm-copy,.hm-home .hm-side,.hm-home .hm-extra{min-width:0}
+.hm-home .hm-numbers>div{grid-template-columns:auto minmax(0,1fr)}
+.hm-home .hm-numbers>div>div{overflow-wrap:anywhere}
+.hm-home .hm-hero+.max-w-7xl{width:100%}
+.hm-home .hm-actions button{max-width:100%}
+.hm-lineup .hm-captain-label>span{line-height:1.55}
+.hm-lineup .hm-captain img:not(.hm-emblem){object-position:center 15%}
+.hm-home .hm-hero{background-color:var(--hm-primary)}
+.hm-home .hm-kicker{letter-spacing:.09em}

@@ -152,7 +152,7 @@ export function mountWorkspace(sections){
    if(ev.key==='Escape')drawer(false);
    if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='k'){ev.preventDefault();find()}
  });
- const buttons='#backup,#add,#settings-form .savebar button,#appearance-form .savebar button,#design-form button[type=submit],#location-form button:not([type=button]),#entry button,#account-form button,#live-setup button.btn,#delivery-form .savebar button,#undo-delivery,#start-chase,#finalize-match,#retry-pending,#claim-scoring,#choose-bowler button[data-write],#choose-batters button[data-write]';
+ const buttons='#backup,#settings-form .savebar button,#appearance-form .savebar button,#design-form button[type=submit],#location-form button:not([type=button]),#entry button,#account-form button,#live-setup button.btn,#delivery-form .savebar button,#undo-delivery,#start-chase,#finalize-match,#retry-pending,#claim-scoring,#choose-bowler button[data-write],#choose-batters button[data-write]';
  let cached=[];
  function refresh(){
    const targets=[...content.querySelectorAll(buttons)].filter(b=>!b.closest('[hidden]'));
@@ -176,6 +176,9 @@ export function mountWorkspace(sections){
    header.classList.toggle('has-buttons',!!targets.length);
  }
  const observer=new MutationObserver(refresh);observer.observe(content,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','disabled'],characterData:true});
- new ResizeObserver(()=>document.documentElement.style.scrollPaddingTop=(header.offsetHeight+16)+'px').observe(header);
+ new ResizeObserver(()=>{
+   document.documentElement.style.scrollPaddingTop=(header.offsetHeight+16)+'px';
+   host.style.setProperty('--bar-height',header.offsetHeight+'px');
+ }).observe(header);
  refresh();
 }

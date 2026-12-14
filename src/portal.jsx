@@ -1466,7 +1466,7 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
     }
 
     function EdgeDockScrollControls({ hidden = false }) {
-      const [docked, setDocked] = useState(false);
+      const [docked, setDocked] = useState(() => window.innerWidth < 768);
       if (hidden) return null;
       return (
         <div className="fixed right-3 bottom-16 sm:bottom-4 z-40 flex items-center gap-1 rounded-full bg-[#1C0B04]/90 backdrop-blur-md text-amber-200 border border-amber-400/35 p-1 shadow-xl">
@@ -2042,7 +2042,7 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
             )}
           </header>
 
-          <div className={`flex-1 ${layout === 'hybrid' ? 'pb-16 lg:pb-0' : ''}`}>{children}</div>
+          <div className={`flex flex-col flex-1 ${layout === 'hybrid' ? 'pb-16 lg:pb-0' : ''}`}>{children}</div>
 
           {layout === 'hybrid' && (
             <nav className="lg:hidden fixed bottom-0 inset-x-0 z-40 stadium-grid text-white border-t border-amber-400/30 px-2 py-1.5 grid grid-cols-5 gap-1 shadow-2xl">
@@ -2103,7 +2103,7 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
       const art=!!(liveMatch||club.logoUrl||spot);
 
       return (
-        <div className="space-y-8 pb-12">
+        <div className="hm-home space-y-8 pb-12">
           <Announcement page={page} ur={ur}/><Ticker page={page} news={state.news} ur={ur}/>
           {hs.hero && (
             <section className="hm-hero stadium-grid">
@@ -2241,7 +2241,7 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
                         <div className="text-xs font-extrabold text-emerald-700 dark:text-emerald-400 truncate">{m.resultSummary}</div>
                       </div>
                       <div className="flex items-center gap-1.5 shrink-0">
-                        <button type="button" onClick={() => navigate(`#/match/${m.id}`)} className="px-3 py-2 rounded-xl bg-stone-200 dark:bg-stone-800 font-black text-xs">{I18N[lang].scorecardBtn}</button>
+                        <button type="button" onClick={() => navigate(`#/match/${m.id}`)} className="px-3 py-2 rounded-xl bg-white/10 text-white font-black text-xs">{I18N[lang].scorecardBtn}</button>
                         <button type="button" onClick={() => onShareMatch(m)} aria-label="Share Scorecard" className="px-3 py-2 rounded-xl bg-amber-400 text-stone-950 font-black text-xs flex items-center justify-center">
                           <Icon name="share" size={14} />
                         </button>
@@ -2362,7 +2362,7 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
               </section>
             ),
              join_cta:()=>hs.join_cta && (
-              <section className="p-6 sm:p-8 rounded-3xl stadium-grid pitch-stripes text-white border border-amber-400/35 flex flex-col md:flex-row items-center justify-between gap-5">
+              <section className="p-6 sm:p-8 rounded-3xl stadium-grid text-white border border-amber-400/35 flex flex-col md:flex-row items-center justify-between gap-5">
                 <div className="space-y-1.5 text-center md:text-left">
                   <h2 className="text-xl sm:text-2xl font-black text-amber-300">{I18N[lang].joinCtaTitle}</h2>
                   <p className="text-xs sm:text-sm text-amber-100/85 max-w-xl">{I18N[lang].joinCtaDesc}</p>
@@ -2401,9 +2401,9 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
               <circle cx="60" cy="40" r="21" />
               <path d="M22 114c2-24 18-37 38-37s36 13 38 37H22z" />
             </svg>
-            <span className={`absolute top-2 left-2 px-2 py-0.5 rounded-lg bg-[#2C1208] text-amber-300 font-black ${isCaptainCard ? 'text-xs' : 'text-[10px]'}`}>
+            {!isCaptainCard && <span className={`absolute top-2 left-2 px-2 py-0.5 rounded-lg bg-[#2C1208] text-amber-300 font-black ${isCaptainCard ? 'text-xs' : 'text-[10px]'}`}>
               {initials}
-            </span>
+            </span>}
           </div>
         );
       };
@@ -2427,15 +2427,15 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
             </div>
           </div>
 
-          <div className="rounded-3xl stadium-grid pitch-stripes border-2 border-amber-400/50 p-3 sm:p-5 shadow-2xl">
+          <div className="hm-lineup rounded-3xl stadium-grid border-2 border-amber-400/50 p-3 sm:p-5 shadow-2xl">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
               {captain && (
                 <button
                   type="button"
                   onClick={() => navigate(`#/player/${captain.id}`)}
-                  className="lg:col-span-4 relative rounded-3xl overflow-hidden bg-gradient-to-b from-amber-300/20 via-[#2C1208] to-[#140602] border-2 border-amber-400/70 shadow-xl flex flex-col justify-between text-left group min-h-[270px] sm:min-h-[340px]"
+                  className="hm-captain min-w-0 lg:col-span-4 relative rounded-3xl overflow-hidden bg-gradient-to-b from-amber-300/20 via-[#2C1208] to-[#140602] border-2 border-amber-400/70 shadow-xl flex flex-col justify-between text-left group min-h-[270px] sm:min-h-[340px]"
                 >
-                  <div className="absolute top-3 left-3 z-10 flex items-center gap-1.5">
+                  <div className="hm-captain-label absolute top-3 left-3 z-10 flex items-center gap-1.5">
                     <span className="px-2.5 py-1 rounded-xl bg-amber-400 text-stone-950 font-black text-[10px] uppercase shadow inline-flex items-center gap-1">
                       <Icon name="crown" size={12} />
                       <span>{I18N[lang].captainBadge}</span>
@@ -2445,7 +2445,7 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
                     </span>
                   </div>
 
-                  <div className="w-full h-56 sm:h-72 lg:h-full overflow-hidden">
+                  <div className="w-full h-56 sm:h-72 lg:h-full overflow-hidden flex-1 min-h-56">
                     {renderPortraitFrame(captain, true)}
                   </div>
 
@@ -2453,7 +2453,7 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
                     <div className="flex items-center gap-2 min-w-0">
                       <ClubLogo logoUrl={state.clubSettings.logoUrl} size={34} />
                       <div className="min-w-0">
-                        <div className="font-black text-sm sm:text-base uppercase leading-tight truncate group-hover:text-[#85380C]">
+                        <div className="font-black text-sm sm:text-base uppercase leading-tight break-words group-hover:text-[#85380C]">
                           {lang === 'ur' ? captain.fullNameUr : captain.fullName}
                         </div>
                         <div className="text-[10px] font-extrabold text-stone-600 truncate">
@@ -2473,7 +2473,7 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
                 </button>
               )}
 
-              <div className="lg:col-span-8 flex flex-col justify-between gap-3">
+              <div className={`${captain?'lg:col-span-8':'lg:col-span-12'} flex flex-col justify-between gap-3`}>
                 <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 sm:gap-3">
                   {others.map((p) => (
                     <button
@@ -2506,7 +2506,7 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
                   ))}
                 </div>
 
-                <div className="px-4 py-2.5 rounded-2xl bg-[#140602]/90 border border-amber-400/35 text-center text-[11px] sm:text-xs font-black tracking-wide text-amber-300 uppercase truncate">
+                <div className="px-4 py-2.5 rounded-2xl bg-[#140602]/90 border border-amber-400/35 text-center text-[11px] sm:text-xs font-black tracking-wide text-amber-300 uppercase whitespace-normal break-words">
                   {state.toss || (featuredMatch
                     ? `${state.clubSettings.shortName} • ${featuredMatch.tossSummary || featuredMatch.title}`
                     : `${state.clubSettings.clubName} • Official Playing XI`)}
