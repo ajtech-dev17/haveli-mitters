@@ -37,6 +37,13 @@ export async function desk(parent,reload){
   <section class="admin-card"><h2>Recycle bin</h2><p>Restores drafts and saved scorecards. Account links, live event history, deleted files and availability responses are excluded.</p>
   ${bin.map(b=>`<div class="row between"><p>${e(b.label)} · ${e(b.kind)} · ${date(b.deleted_at)}</p><button class="btn secondary" data-restore="${e(b.id)}">Restore draft</button><button class="text-btn" data-purge="${e(b.id)}">Delete forever</button></div>`).join('')||'Empty'}</section>
   <section class="admin-card"><h2>Latest activity</h2><p>Actor · account ID</p>${history.map(a=>`<details><summary>${date(a.created_at)} · ${e(a.action)} · ${e(a.actor?.slice(0,8)||'System')}</summary>${e(a.actor||'')} · ${e(a.detail?.record||'')}</details>`).join('')||'No activity yet'}</section>`;
+  const filter=document.createElement('input');
+  filter.type='search';filter.placeholder='Search availability, recycle bin and activity';filter.setAttribute('aria-label',filter.placeholder);
+  root.prepend(filter);
+  filter.oninput=()=>{
+    const q=filter.value.trim().toLowerCase();
+    for(const el of root.querySelectorAll('details,.row.between'))el.hidden=!el.textContent.toLowerCase().includes(q);
+  };
   root.querySelectorAll('select').forEach(sel=>{
     let old=sel.value;
     sel.onchange=async()=>{

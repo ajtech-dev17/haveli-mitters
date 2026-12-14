@@ -1,6 +1,6 @@
 import {ordered} from '../assets/js/home-order.js';
 import {Ticker,MatchDesk,FormBook,Spotlight,Awards} from './extras.jsx';
-import {S} from '../assets/js/core.js';
+import {S,DEVELOPER} from '../assets/js/core.js';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import {loadPortal, watchPortal, submitEntry} from './data.js';
@@ -3792,8 +3792,8 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
                 <a href="social.html">Social</a><a href="location.html">Location</a><span className="opacity-40">|</span>
                 <span>
                   {I18N[lang].developedBy}{' '}
-                  <a href={DEVELOPER_OWNER.websiteHref} target="_blank" rel="noreferrer" className="font-black text-amber-300 underline">
-                    {DEVELOPER_OWNER.name} ({DEVELOPER_OWNER.website})
+                  <a href={DEVELOPER.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-white/25 bg-white/10 hover:bg-white/20 text-amber-300 font-black">
+                    {DEVELOPER.brand} · Developer card ↗
                   </a>
                 </span>
               </div>

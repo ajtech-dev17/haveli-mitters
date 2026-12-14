@@ -1,3 +1,4 @@
+import {mountWorkspace,toolsBar,overviewHero} from "./workspace.js";
 import {desk} from "./desk.js";
 import {editClub} from "./club.js";
 import { mountScoring } from "./scoring.js";
@@ -16,7 +17,7 @@ import {
   api,
   all,
   toast,
-  themeButtons,
+  DEVELOPER,
   bindCommon,
   brand,
   dialog,
@@ -157,15 +158,34 @@ export async function start(list) {
   members = list;
   await reload();
   $("#main").innerHTML =
-    `<div class="admin-layout"><aside class="admin-sidebar">${brand()}<nav class="admin-nav">${sections.map(([key, label]) => `<button data-tab="${key}" class="${key === tab ? "active" : ""}">${t(label)}</button>`).join("")}</nav><div class="admin-bottom"><a class="btn secondary" href="index.html" target="_blank" rel="noopener">${t("Open public site")} →</a><button class="btn secondary" data-signout>${t("Sign out")}</button></div></aside><div class="admin-body"><header class="admin-top"><div><span class="label">${t("Captain’s desk")}</span><h2 id="admin-title">${t("Dashboard")}</h2></div><div class="actions">${themeButtons()}<button class="icon-btn" data-signout title="${t("Sign out")}">↪</button></div></header><div class="admin-content" id="content"></div></div></div>`;
+    `<div class="admin-layout">
+      <button id="shade" aria-label="Close menu"></button>
+      <aside class="admin-sidebar">${brand()}
+       <nav class="admin-nav">${sections.map(([key,label])=>`<button data-tab="${key}" class="${key===tab?'active':''}">${t(label)}</button>`).join('')}</nav>
+       <div class="admin-bottom">
+        <a class="btn secondary" href="index.html" target="_blank" rel="noopener">${t("Open public site")} ↗</a>
+        <button id="dev-card"><small>DEVELOPED BY</small><strong>${e(DEVELOPER.brand)} ↗</strong><span>Developer card</span></button>
+       </div>
+      </aside>
+      <div class="admin-body"><header class="admin-top">
+       <div class="desk-title"><small>${t("Captain’s desk")}</small><h2 id="admin-title">${t("Dashboard")}</h2></div>
+       <div class="desk-tools">${toolsBar()}</div>
+       <div id="primary-actions" role="toolbar" aria-label="Main actions" hidden></div>
+      </header><div class="admin-content" id="content"></div></div></div>`;
+  mountWorkspace(sections);
   bindCommon();
   $$("[data-signout]").forEach(
     (b) =>
       (b.onclick = async () => {
-        if (dirty && !confirm(t("Cancel") + "?")) return;
-        stopGeo(false);
-        await db().auth.signOut();
-        location.replace("admin.html");
+        if (!confirm(dirty?t("Discard unsaved changes?")+" "+t("Sign out")+"?":t("Sign out")+"?")) return;
+        b.disabled=true;
+        try{
+          stopGeo(false);
+          const {error}=await db().auth.signOut({scope:"local"});
+          if(error)throw error;
+          dirty=false;
+          location.replace("admin.html");
+        }catch(error){toast(error.message,true);b.disabled=false}
       }),
   );
   $$("[data-tab]").forEach(
@@ -200,7 +220,7 @@ function render() {
 }
 function overview() {
   const sum = seasonSummary(S.matches.filter((m) => m.published));
-  $("#content").innerHTML = `<div class="grid cols3">${[
+  $("#content").innerHTML = overviewHero()+`<div class="grid cols3 desk-metrics">${[
     ["Players", S.players.length],
     ["Played", sum.played],
     ["Won", sum.won],
@@ -211,7 +231,7 @@ function overview() {
         S.matches.filter((m) => !m.published).length +
         S.players.filter((p) => !p.published).length,
     ],
-    ["Admin", members.length + "/2"],
+    ["Admin", members.length],
   ]
     .map(
       ([k, v]) =>
@@ -331,6 +351,16 @@ function editor(table, record) {
     );
   }
   let edited = false;
+  const scoreTable=modal.querySelector(".score-scroll");
+  if(scoreTable){
+    const search=document.createElement("input");
+    search.type="search";search.placeholder="Search scorecard players";search.setAttribute("aria-label",search.placeholder);
+    search.addEventListener("input",event=>{
+      event.stopPropagation();
+      for(const row of scoreTable.querySelectorAll("[data-score-row]"))row.hidden=!row.cells[0].textContent.toLowerCase().includes(search.value.trim().toLowerCase());
+    });
+    scoreTable.before(search);
+  }
   modal.showModal();
   $("#record-form").oninput = () => (edited = true);
   const cancel = () => {

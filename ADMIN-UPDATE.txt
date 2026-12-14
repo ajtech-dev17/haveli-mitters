@@ -1,0 +1,4 @@
+Haveli Mitters | Admin dashboard
+Copy this update over your existing HM Official project, keeping your .git folder. It includes previous Club Plus changes. Run sql/HM-Upgrade.sql only if the previous Club Plus database update has not been installed yet. See HM-START.txt for those features.
+Admin > Aa Design saves dashboard palette, font and text size in this browser only. Public appearance is separate. Ctrl+K or the magnifying glass searches pages, players, matches, media and controls on the current page. On phones use the menu button to reach the developer card.
+Developer URL is set by DEVELOPER in assets/js/core.js. External card contents are maintained on the AJTech Connect site. No card settings are read from admin configuration. Protect repository and hosting write access separately.

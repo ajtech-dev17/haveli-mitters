@@ -45,7 +45,7 @@ export function editClub(node) {
     ${textField(key,label+' URL',value)}
     <input type="file" id="${key}-pick" accept="image/png,image/jpeg,image/webp">
     <button type="button" class="btn secondary" id="${key}-clear">Remove ${label}</button></section>`;
-  node.innerHTML=`<form class="admin-card"><h2>Playing XI</h2>
+  node.innerHTML=`<form id="design-form" class="admin-card"><h2>Playing XI</h2>
     <p class="note">Select 11 active, published players under Players using In Squad. Edit leadership and display order on their profiles.</p>
     <div class="form-grid">${textField('toss','Toss announcement',S.config.lineup?.toss)}
     ${textField('tossUr','Toss announcement (Urdu)',S.config.lineup?.tossUr)}</div>
@@ -86,7 +86,7 @@ export function editClub(node) {
     <section class="admin-card"><h2>Trials, messages & treasury</h2>
     <form id="entry"><select name="kind"><option>Income</option><option>Expense</option></select>
     <input name="amount" type="number" min="1" required placeholder="PKR"><input name="details" required placeholder="Description"><button class="btn">Record</button></form>
-    <div id="inbox"></div></section>`;
+    <input type="search" id="inbox-search" placeholder="Search messages, trials and transactions" aria-label="Search inbox"><div id="inbox"></div></section>`;
   const form=node.querySelector("form");
   editor(form,pages.blockOrder);
   const control=k=>form.elements.namedItem(k);
@@ -128,12 +128,15 @@ export function editClub(node) {
     finally{form.querySelector("[type=submit]").disabled=false}
   };
   const inbox=node.querySelector("#inbox");
+  const searchInbox=node.querySelector("#inbox-search");
+  searchInbox.oninput=()=>{for(const row of inbox.querySelectorAll("article"))row.hidden=!row.textContent.toLowerCase().includes(searchInbox.value.trim().toLowerCase())};
   async function refresh(){
     try {
       const items=await api(db().from("hm_club_entries").select("*").order("created_at",{ascending:false}));
       const total=items.reduce((sum,x)=>sum+(x.kind==="Income"?1:-1)*Number(x.amount||0),0);
       inbox.innerHTML=`<h3>Balance · PKR ${total}</h3>`+items.map(x=>`<article class="panel feature"><strong>${e(x.kind)} · ${e(x.created_at.slice(0,10))} · ${e(x.amount || x.status)}</strong><p style="white-space:pre-line">${e(x.details)}</p>${x.portrait?.startsWith('data:image/webp;base64,')?'<img alt="Trial portrait" width="120" src="'+e(x.portrait)+'">':''}
       ${x.status==="Pending" && !x.amount?`<button class="btn" data-id="${e(x.id)}">Mark reviewed</button>`:""}</article>`).join("");
+      searchInbox.oninput();
       inbox.querySelectorAll("button").forEach(b=>b.onclick=async()=>{
         try{await api(db().from("hm_club_entries").update({status:"Reviewed"}).eq("id",b.dataset.id));await refresh()}
         catch(err){toast(err.message,true)}
