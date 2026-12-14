@@ -222,3 +222,30 @@ html:not(.dark) .hm-home .hm-tabs [aria-pressed=true],html:not(.dark) .hm-home .
 .xi-layout .hm-captain>div:nth-child(2) svg{width:65%;height:auto;max-height:90%}
 .xi-rest{min-width:0}
 @media(max-width:680px){.club-foot{padding-bottom:118px}}
+.hm-side{align-items:center}
+.hm-side>img.hm-emblem{width:250px!important;height:250px!important;max-width:100%;object-fit:contain}
+.hm-side[data-pc=small]>img.hm-emblem{width:205px!important;height:205px!important}
+.hm-side[data-pc=large]>img.hm-emblem{width:290px!important;height:290px!important}
+@media(max-width:1023px){
+ .hm-side{--logo-size:min(35vw,210px)}
+ .hm-side[data-phone=small]{--logo-size:min(26vw,175px)}
+ .hm-side[data-phone=large]{--logo-size:min(43vw,245px)}
+ .hm-home .hm-side[data-phone]>img.hm-emblem,.hm-home .hm-side>img.hm-emblem{width:var(--logo-size)!important;height:var(--logo-size)!important;max-width:var(--logo-size);max-height:var(--logo-size);flex:none}
+ .hm-side .hm-fixture{min-width:0;overflow-wrap:anywhere}
+}
+@media(max-width:440px){.hm-side:has(.hm-fixture){flex-direction:column}}
+.xi-viewport[data-layout=right] .xi-layout{grid-template-columns:minmax(0,1fr) 32.5%}
+.xi-viewport[data-layout=right] .hm-captain{order:2}
+.xi-viewport:is([data-layout=top],[data-layout=cards]) .xi-layout{grid-template-columns:minmax(0,1fr)}
+.xi-viewport:is([data-layout=top],[data-layout=cards]) .hm-captain{width:100%;display:grid;grid-template-columns:42% minmax(0,1fr);align-items:center;min-height:0;height:auto}
+.xi-viewport:is([data-layout=top],[data-layout=cards]) .hm-captain>div:nth-child(2){height:clamp(108px,26cqw,250px)}
+.xi-viewport:is([data-layout=top],[data-layout=cards]) .hm-captain>div:last-child{align-self:center;margin:2cqw;padding:1.5cqw}
+.xi-viewport:is([data-layout=top],[data-layout=cards]) .hm-captain>div:last-child .font-black{font-size:clamp(12px,2.6cqw,26px)}
+.xi-viewport:is([data-layout=top],[data-layout=cards]) .hm-captain>div:last-child .truncate{font-size:clamp(9px,2.1cqw,15px)}
+.xi-viewport[data-layout=cards] .xi-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,2cqw,18px)}
+.xi-viewport[data-layout=cards] .xi-grid button>div:first-child{aspect-ratio:1.2;max-height:280px}
+.xi-viewport[data-layout=cards] .xi-grid button>div:last-child>div{font-size:clamp(12px,3cqw,18px);padding:6px}
+.xi-viewport[data-layout=cards] .xi-grid button>div:first-child span{font-size:11px;padding:2px 5px}
+.xi-viewport[data-layout=cards] .xi-grid button>div:first-child span.right-1\.5{width:24px;height:24px}
+.xi-viewport[data-layout=cards] .xi-grid button>div:first-child span svg{width:14px;height:14px}
+.xi-viewport[data-layout=cards] .xi-grid button>div:last-child span{font-size:11px}

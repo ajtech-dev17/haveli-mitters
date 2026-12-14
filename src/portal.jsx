@@ -2153,8 +2153,8 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
                     {state.websiteSettings.pageToggles.roster!==false&&<button onClick={()=>navigate('#/team')}><Icon name="players" size={17}/>{I18N[lang].playingXIBtn}</button>}
                   </div>
                 </div>
-                {!liveMatch&&art&&<div className="hm-side">
-                  <ClubLogo className="hm-motion" logoUrl={club.logoUrl} size={205}/>
+                {!liveMatch&&art&&<div className="hm-side" data-pc={page.heroDesktop} data-phone={page.heroPhone}>
+                  <ClubLogo className="hm-motion" logoUrl={club.logoUrl} size={250}/>
                   {spot&&<button className="hm-fixture" onClick={()=>navigate('#/matches')}>
                     <span>{spot.status==='Upcoming'?(ur?'اگلا میچ':'Next match'):(ur?'تازہ نتیجہ':'Latest result')} · {spot.date}</span>
                     <b>vs {spot.opponentName} ↗</b>
@@ -2414,6 +2414,16 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
     function PlayingXIView({ state, navigate, lang, onOpenMatchdaySheet }) {
       const [zoom,setZoom]=useState(false);
       const board=React.useRef(null);
+      const [compact,setCompact]=useState(()=>window.innerWidth<1024);
+      const {xiDesktop='left',xiMobile='same'}=S.config.clubPages||{};
+      const layout=compact&&xiMobile!=='same'?xiMobile:xiDesktop;
+      useEffect(()=>{
+        const breakpoint=window.matchMedia('(max-width:1023px)');
+        const update=()=>{setCompact(breakpoint.matches);setZoom(false);if(board.current)board.current.scrollLeft=0};
+        update();
+        breakpoint.addEventListener('change',update);
+        return ()=>breakpoint.removeEventListener('change',update);
+      },[]);
       const playingXI = state.players.filter((p) => p.isPlayingXI).sort((a,b)=>Number(b.isCaptain)-Number(a.isCaptain)).slice(0, 11);
       const captain = playingXI.find((p) => p.isCaptain);
       const others = playingXI.filter((p) => p.id !== captain?.id);
@@ -2463,7 +2473,7 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
             </div>
           </div>
 
-          <div className="xi-viewport" dir="ltr" ref={board} data-zoom={zoom}>
+          <div className="xi-viewport" data-layout={layout} dir="ltr" ref={board} data-zoom={zoom}>
           <div className="hm-lineup rounded-3xl stadium-grid border-2 border-amber-400/50 p-3 sm:p-5 shadow-2xl">
             <div className="xi-layout">
               {captain && (

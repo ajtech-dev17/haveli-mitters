@@ -46,7 +46,13 @@ export function editClub(node) {
     ${textField(key,label+' URL',value)}
     <input type="file" id="${key}-pick" accept="image/png,image/jpeg,image/webp">
     <button type="button" class="btn secondary" id="${key}-clear">Remove ${label}</button></section>`;
+  const layoutChoices={left:'Captain left · 5 + 5',right:'Captain right · 5 + 5',top:'Captain above · 5 + 5',cards:'Captain above · 2 columns'};
+  const selector=(key,label,choices,base)=>`<label class="field">${label}<select name="${key}">${Object.entries(choices).map(([k,value])=>`<option value="${k}" ${(pages[key]||base)===k?'selected':''}>${value}</option>`).join('')}</select></label>`;
   node.innerHTML=`<form id="design-form" class="admin-card"><h2>Playing XI</h2>
+    <div class="form-grid">
+    ${selector('xiDesktop','Desktop layout',layoutChoices,'left')}
+    ${selector('xiMobile','Phone & tablet layout',{same:'Same as desktop',...layoutChoices},'same')}
+    </div><p class="note">Below 1024 px the phone setting applies. Same as desktop follows future desktop changes.</p>
     <p class="note">Select 11 active, published players under Players using In Squad. Edit leadership and display order on their profiles.</p>
     <div class="form-grid">${textField('toss','Toss announcement',S.config.lineup?.toss)}
     ${textField('tossUr','Toss announcement (Urdu)',S.config.lineup?.tossUr)}</div>
@@ -77,6 +83,11 @@ export function editClub(node) {
     <h2>Public menu</h2>
     <p class="note">Home stays first. Choose four shortcuts for desktop and the top of the phone menu. Remaining pages appear under More. Site controls still apply.</p>
     <div class="form-grid">${['team','matches','live_score','statistics'].map((defaultKey,i)=>`<label class="field">Shortcut ${i+1}<select name="nav${i}">${Object.entries({team:'Playing XI',matches:'Matches',live_score:'Live score',statistics:'Statistics',records:'Records',tournaments:'Tournaments',news:'News',gallery:'Gallery',polls:'Polls',sponsors:'Sponsors',join:'Join',contact:'Contact',about:'About'}).map(([key,title])=>`<option value="${key}" ${(pages['nav'+i]||defaultKey)===key?'selected':''}>${title}</option>`).join('')}</select></label>`).join('')}</div>
+    <h2>Homepage logo size</h2>
+    <div class="form-grid">
+    ${selector('heroDesktop','Desktop logo',{small:'Compact · 205 px',normal:'Recommended · 250 px',large:'Large · 290 px'},'normal')}
+    ${selector('heroPhone','Phone & tablet logo',{small:'Compact · 26%',normal:'Recommended · 35%',large:'Large · 43%'},'normal')}
+    </div>
     <h2>Portal design</h2><div class="form-grid">
     ${textField("ground","Home ground",pages.ground)}
     ${textField("year","Founded",pages.year||"2016")}
