@@ -101,3 +101,25 @@ html.dark .hm-home{--hm-surface:color-mix(in srgb,var(--hm-primary) 24%,#06090e)
 .hm-lineup .hm-captain img:not(.hm-emblem){object-position:center 15%}
 .hm-home .hm-hero{background-color:var(--hm-primary)}
 .hm-home .hm-kicker{letter-spacing:.09em}
+.hm-menu-key{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 14px;border-radius:13px;font-size:14px;font-weight:850;color:#111811;background:var(--hm-secondary);flex:none}
+@media(min-width:1024px){.hm-menu-key{display:none}}
+body:has(#hm-phone[open]){overflow:hidden}
+#hm-phone{margin:0;margin-inline-start:auto;position:fixed;inset:0;border:0;padding:0;background:var(--hm-primary-deep);color:white;max-height:none;height:100dvh;width:min(90vw,390px);max-width:none;overflow:hidden;box-shadow:0 0 50px #0005}
+#hm-phone::backdrop{background:#04110fb0;backdrop-filter:blur(4px)}
+#hm-phone .hm-sheet{display:flex;height:100%;flex-direction:column;gap:14px;padding:max(16px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom));background:linear-gradient(155deg,var(--hm-primary),transparent 58%)}
+.hm-sheet-brand{display:flex;gap:12px;align-items:center}
+.hm-sheet-brand b{font-size:17px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hm-sheet-brand button{margin-inline-start:auto;font:26px/1 sans-serif;border-radius:14px;background:#ffffff18;width:44px;height:44px;flex:none}
+#hm-phone input{width:100%;height:46px;padding:0 14px;background:#0003;border:1px solid #ffffff38;border-radius:12px;color:white;font-size:16px;flex:none}
+#hm-phone input::placeholder{color:#ffffffb3}
+#hm-phone nav{min-height:0;flex:1;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#hm-phone nav button{display:flex;align-items:center;gap:14px;width:100%;text-align:start;min-height:48px;padding:7px 14px;font-weight:700;font-size:14px;border-radius:12px}
+#hm-phone nav button span:last-child{margin-inline-start:auto;font-size:20px}
+#hm-phone nav button:hover{background:#ffffff16}
+#hm-phone nav [aria-current=page]{background:var(--hm-secondary);color:#111811}
+#hm-phone nav small{display:block;border-top:1px solid #ffffff24;padding:16px 14px 6px;margin-top:8px;color:var(--hm-secondary);font-weight:800;text-transform:uppercase}
+.hm-menu-prefs{border-top:1px solid #ffffff24;padding-top:12px}
+.hm-menu-prefs button{min-height:44px;min-width:48px}
+.hm-menu-prefs>div{justify-content:space-between}
+.hm-more>div{background:var(--hm-primary-deep);max-height:75dvh;overflow:auto;inset-inline-end:0;inset-inline-start:auto}
+@media(max-height:460px){#hm-phone .hm-sheet{gap:6px;padding-block:6px}.hm-menu-prefs{padding-top:4px}}

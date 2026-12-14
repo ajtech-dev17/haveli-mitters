@@ -1831,13 +1831,46 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
     /* ============================================================================
        5. CONFIGURABLE PUBLIC NAVIGATION BAR (HORIZONTAL / VERTICAL / HYBRID)
        ============================================================================ */
+    function PhoneMenu({links,active,lang,navigate,route,brand,logo,controls}){
+      const dialog=React.useRef(null);
+      const [query,setQuery]=useState('');
+      const [opened,setOpened]=useState(false);
+      const ur=lang==='ur';
+      const matches=links.filter(x=>(x.label+' '+x.key.replace('_',' ')+' '+(I18N.en[x.key]||'')+' '+(I18N.ur[x.key]||'')).toLowerCase().includes(query.trim().toLowerCase()));
+      const close=()=>dialog.current?.close();
+      useEffect(()=>{close()},[route]);
+      useEffect(()=>{
+        const wide=window.matchMedia('(min-width:1024px)');
+        const resize=()=>{if(wide.matches)close()};
+        wide.addEventListener('change',resize);
+        return ()=>wide.removeEventListener('change',resize);
+      },[]);
+      return <>
+        <button className="hm-menu-key" aria-controls="hm-phone" aria-expanded={opened} aria-haspopup="dialog" onClick={()=>{setQuery('');dialog.current.showModal();setOpened(true)}}>
+          <Icon name="menu" size={21}/>{ur?'مینو':'Menu'}
+        </button>
+        <dialog ref={dialog} id="hm-phone" aria-label={ur?'مینو':'Menu'} onClose={()=>setOpened(false)} onClick={e=>{if(e.target===dialog.current)close()}}>
+          <div className="hm-sheet">
+            <div className="hm-sheet-brand"><ClubLogo logoUrl={logo} size={42}/><b>{brand}</b><button onClick={close} aria-label={ur?'بند کریں':'Close menu'}>×</button></div>
+            <input type="search" value={query} placeholder={ur?'صفحہ تلاش کریں':'Find a page…'} aria-label={ur?'تلاش':'Find a page'} onChange={e=>setQuery(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.nativeEvent.isComposing&&matches.length){e.preventDefault();close();navigate(matches[0].path)}}}/>
+            <nav>{matches.map((x,i)=><React.Fragment key={x.key}>
+             {!query&&i===links.filter(l=>l.primary).length&&<small>{I18N[lang].more}</small>}
+             <button aria-current={active(x.path)?'page':undefined} onClick={()=>{close();navigate(x.path)}}>{x.icon}<span>{x.label}</span><span aria-hidden="true">{ur?'‹':'›'}</span></button>
+            </React.Fragment>)}
+            {!matches.length&&<p>{ur?'کوئی صفحہ نہیں ملا':'No matching pages'}</p>}</nav>
+            <div className="hm-menu-prefs">{controls}</div>
+          </div>
+        </dialog>
+      </>;
+    }
+
     function PublicNavigation({ state, route, navigate, lang, setLang, toggleTheme, children }) {
       const [moreOpen, setMoreOpen] = useState(false);
       const [sidebarOpen, setSidebarOpen] = useState(false);
       const layout = state.websiteSettings.menuLayout || 'horizontal';
       const toggles = state.websiteSettings.pageToggles || {};
 
-      const primaryLinks = [
+      const mainItems = [
         { key: 'home', path: '#/', label: I18N[lang].home, icon: <Icon name="home" size={15} /> },
         { key: 'team', path: '#/team', label: I18N[lang].team, icon: <CricketIcon name="team" size={15} /> },
 
@@ -1846,7 +1879,7 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
         { key: 'statistics', path: '#/statistics', label: I18N[lang].statistics, icon: <Icon name="statistics" size={15} /> },
       ].filter((item) => toggles[item.key] !== false);
 
-      const secondaryLinks = [
+      const moreItems = [
         { key: 'records', path: '#/records', label: I18N[lang].records, icon: <CricketIcon name="trophy" size={15} /> },
         { key: 'tournaments', path: '#/tournaments', label: I18N[lang].tournaments, icon: <CricketIcon name="tournament" size={15} /> },
         { key: 'news', path: '#/news', label: I18N[lang].news, icon: <Icon name="news" size={15} /> },
@@ -1858,6 +1891,19 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
         { key: 'about', path: '#/about', label: I18N[lang].about, icon: <Icon name="info" size={15} /> },
       ].filter((item) => toggles[item.key] !== false);
 
+      const items=[...mainItems,...moreItems];
+      const nav=S.config.clubPages||{};
+      const keys=['home',...['team','matches','live_score','statistics'].map((k,i)=>nav['nav'+i]||k)];
+      const primaryLinks=[...new Set(keys)].map(key=>items.find(x=>x.key===key)).filter(Boolean).map(x=>({...x,primary:true}));
+      const secondaryLinks=items.filter(x=>!keys.includes(x.key));
+      useEffect(()=>{
+        if(!moreOpen)return;
+        const outside=e=>{if(!e.target.closest?.('.hm-more'))setMoreOpen(false)};
+        const escape=e=>{if(e.key==='Escape')setMoreOpen(false)};
+        document.addEventListener('pointerdown',outside);
+        document.addEventListener('keydown',escape);
+        return ()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',escape)};
+      },[moreOpen]);
       const allLinks = [...primaryLinks, ...secondaryLinks];
       const isActive = (p) => (p === '#/' ? route === '#/' || route === '' : route.startsWith(p));
 
@@ -1988,9 +2034,9 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
                   </button>
                 ))}
 
-                <div className="relative">
+                <div className="relative hm-more">
                   <button
-                    type="button"
+                    type="button" aria-expanded={moreOpen}
                     onClick={() => setMoreOpen((o) => !o)}
                     className="px-3 py-2 rounded-xl text-xs font-extrabold text-amber-100/90 hover:bg-white/10 flex items-center gap-1"
                   >
@@ -2020,26 +2066,10 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
                 </div>
               </nav>
 
-              <UtilityControls />
+              <div className="hidden lg:block"><UtilityControls /></div>
+              <PhoneMenu links={allLinks} active={isActive} lang={lang} navigate={navigate} route={route}
+               brand={lang==='ur'?state.clubSettings.clubNameUr:state.clubSettings.clubName} logo={state.clubSettings.logoUrl} controls={<UtilityControls/>}/>
             </div>
-
-            {layout === 'horizontal' && (
-              <div className="lg:hidden border-t border-white/10 px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-                {allLinks.map((item) => (
-                  <button
-                    key={item.key}
-                    type="button"
-                    onClick={() => navigate(item.path)}
-                    className={`px-3 py-1.5 rounded-xl text-[11px] font-extrabold whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 ${
-                      isActive(item.path) ? 'bg-amber-400 text-stone-950' : 'bg-white/10 text-amber-100'
-                    }`}
-                  >
-                    {item.icon}
-                    <span>{item.label}</span>
-                  </button>
-                ))}
-              </div>
-            )}
           </header>
 
           <div className={`flex flex-col flex-1 ${layout === 'hybrid' ? 'pb-16 lg:pb-0' : ''}`}>{children}</div>

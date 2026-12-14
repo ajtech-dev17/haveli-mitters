@@ -57,6 +57,9 @@ export function editClub(node) {
     <label class="field">Label<select name="noticeKind">${["News","Trials","Match day","Urgent"].map(k=>`<option ${pages.noticeKind===k?'selected':''}>${k}</option>`).join('')}</select></label>
     ${["Start","End"].map(k=>`<label class="field">${k} (PKT)<input type="datetime-local" name="notice${k}" value="${e(pages['notice'+k]||'')}"></label>`).join('')}
     </div>
+    <h2>Public menu</h2>
+    <p class="note">Home stays first. Choose four shortcuts for desktop and the top of the phone menu. Remaining pages appear under More. Site controls still apply.</p>
+    <div class="form-grid">${['team','matches','live_score','statistics'].map((defaultKey,i)=>`<label class="field">Shortcut ${i+1}<select name="nav${i}">${Object.entries({team:'Playing XI',matches:'Matches',live_score:'Live score',statistics:'Statistics',records:'Records',tournaments:'Tournaments',news:'News',gallery:'Gallery',polls:'Polls',sponsors:'Sponsors',join:'Join',contact:'Contact',about:'About'}).map(([key,title])=>`<option value="${key}" ${(pages['nav'+i]||defaultKey)===key?'selected':''}>${title}</option>`).join('')}</select></label>`).join('')}</div>
     <h2>Portal design</h2><div class="form-grid">
     ${textField("ground","Home ground",pages.ground)}
     ${textField("year","Founded",pages.year||"2016")}
@@ -108,6 +111,7 @@ export function editClub(node) {
   form.onsubmit=async event=>{
     event.preventDefault();
     const {logo,toss,tossUr,...clubPages}=Object.fromEntries(new FormData(form));
+    if(new Set([0,1,2,3].map(i=>clubPages['nav'+i])).size!==4){control('nav0').focus();return toast('Choose four different menu shortcuts.',true)}
     if(clubPages.stream&&!/^https:\/\/(?:[a-z0-9-]+\.)*(?:youtube\.com|youtu\.be|facebook\.com|fb\.watch)\//i.test(clubPages.stream))return toast('Use an HTTPS YouTube or Facebook video link.',true);
     if(clubPages.noticeStart&&clubPages.noticeEnd&&clubPages.noticeEnd<=clubPages.noticeStart)return toast("End must be after start.",true);
     const config={...S.config,logo_url:logo.trim(),clubPages:{...pages,...clubPages},lineup:{...S.config.lineup,toss,tossUr}};
