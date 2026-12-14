@@ -1402,7 +1402,7 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
             src={logoUrl}
             alt="Haveli Mitters Crest"
             style={{ width: size, height: size }}
-            className={`rounded-2xl object-cover border-2 border-[var(--hm-secondary)] shadow-lg shrink-0 ${className}`}
+            className={`hm-emblem shrink-0 ${className}`}
           />
         );
       }
@@ -1925,7 +1925,7 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
                   <Icon name="menu" size={18} />
                 </button>
                 <button type="button" onClick={() => navigate('#/')} className="flex items-center gap-2 min-w-0 text-left">
-                  <ClubLogo logoUrl={state.clubSettings.logoUrl} size={36} />
+                  <ClubLogo className="hm-motion" logoUrl={state.clubSettings.logoUrl} size={41} />
                   <span className="font-black text-sm text-amber-300 truncate">{lang === 'ur' ? state.clubSettings.clubNameUr : state.clubSettings.shortName}</span>
                 </button>
               </div>
@@ -1936,7 +1936,7 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
               <div className="space-y-4">
                 <div className="flex items-center justify-between gap-2 pb-3 border-b border-white/15">
                   <button type="button" onClick={() => { navigate('#/'); setSidebarOpen(false); }} className="flex items-center gap-2.5 min-w-0 text-left">
-                    <ClubLogo logoUrl={state.clubSettings.logoUrl} size={42} />
+                    <ClubLogo className="hm-motion" logoUrl={state.clubSettings.logoUrl} size={49} />
                     <div className="min-w-0">
                       <div className="font-black text-sm text-amber-300 truncate">{lang === 'ur' ? state.clubSettings.clubNameUr : state.clubSettings.shortName}</div>
                       <div className="text-[10px] text-amber-100/75 truncate">Est. {state.clubSettings.foundedYear}</div>
@@ -1991,7 +1991,7 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
           <header className="sticky top-0 z-40 stadium-grid text-white border-b border-amber-400/25 shadow-lg">
             <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
               <button type="button" onClick={() => navigate('#/')} className="flex items-center gap-2.5 min-w-0 text-left">
-                <ClubLogo logoUrl={state.clubSettings.logoUrl} size={42} />
+                <ClubLogo className="hm-motion" logoUrl={state.clubSettings.logoUrl} size={49} />
                 <div className="min-w-0">
                   <div className="font-black text-sm sm:text-base text-amber-300 truncate">
                     {lang === 'ur' ? state.clubSettings.clubNameUr : state.clubSettings.clubName}
@@ -2148,7 +2148,7 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
                   </div>
                 </div>
 
-                {!liveMatch && <div className="hidden lg:flex lg:col-span-4 justify-center"><ClubLogo logoUrl={state.clubSettings.logoUrl} size={218}/></div>}
+                {!liveMatch && <div className="hidden lg:flex lg:col-span-4 justify-center"><ClubLogo className="hm-motion" logoUrl={state.clubSettings.logoUrl} size={218}/></div>}
                 {liveMatch && (
                   <div className="lg:col-span-5 rounded-3xl bg-black/45 backdrop-blur-md border border-amber-400/40 p-5 space-y-4 shadow-2xl">
                     <div className="flex items-center justify-between gap-2">
@@ -2888,7 +2888,7 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2.5 min-w-0">
                     {match.opponentLogoUrl ? (
-                      <img src={match.opponentLogoUrl} alt={match.opponentName} className="w-9 h-9 rounded-xl object-cover border border-amber-300/40 shrink-0" />
+                      <img src={match.opponentLogoUrl} alt={match.opponentName} className="w-9 h-9 hm-emblem shrink-0" />
                     ) : (
                       <div className="w-9 h-9 rounded-xl bg-white/15 font-black text-xs flex items-center justify-center shrink-0">{match.opponentShort || 'OPP'}</div>
                     )}

@@ -2437,3 +2437,13 @@ dialog[open] {
 @media print{body[data-page=team] :is(#header,#footer,.hm-xi-actions,.error-banner){display:none!important}}
 
 @media print{#team-roster{display:none!important}}
+
+.brand img,.auth-logo,.crest > img,.hm-xi-nameplate img {object-fit:contain;object-position:center;border:0;border-radius:0;box-shadow:none;background:transparent;padding:0;filter:drop-shadow(0 2px 3px #16090038)}
+@media screen and (prefers-reduced-motion:no-preference) {
+ .brand img {animation:hmFloat 5s ease-in-out infinite;transform-origin:center}
+ @keyframes hmFloat {
+  0%,100% {transform:translateY(0) rotate(0deg)}
+  30% {transform:translateY(-5%) rotate(-3deg)}
+  65% {transform:translateY(-2%) rotate(2deg)}
+ }
+}
