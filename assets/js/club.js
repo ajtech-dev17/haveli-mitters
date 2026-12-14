@@ -1,3 +1,4 @@
+import {footerLink} from "./core.js";
 import {editor} from "./home-order.js";
 import { upload, S, e, lang, db, api, toast, local } from "./core.js";
 const fields = {
@@ -57,6 +58,22 @@ export function editClub(node) {
     <label class="field">Label<select name="noticeKind">${["News","Trials","Match day","Urgent"].map(k=>`<option ${pages.noticeKind===k?'selected':''}>${k}</option>`).join('')}</select></label>
     ${["Start","End"].map(k=>`<label class="field">${k} (PKT)<input type="datetime-local" name="notice${k}" value="${e(pages['notice'+k]||'')}"></label>`).join('')}
     </div>
+    <h2>Footer</h2>
+    <p class="note">Leave a field blank to remove it. Urdu falls back to English. Use {year} for the current year. The developer card is separate.</p>
+    <div class="form-grid">
+    ${[['footShow','Club footer','on','off'],['footLogo','Logo','on','off'],['footAlign','Layout','split','center']].map(([key,name,a,b])=>`<label class="field">${name}<select name="${key}"><option>${a}</option><option ${pages[key]===b?'selected':''}>${b}</option></select></label>`).join('')}
+    ${textField('footImage','Footer logo URL (blank uses club logo)',pages.footImage)}
+    ${textField('footTitle','Club title',pages.footTitle??S.config.brand_name)}
+    ${textField('footTitleUr','Title in Urdu',pages.footTitleUr??S.config.brand_name_ur)}
+    ${textField('footText','Address, contact & description',pages.footText??pages.ground??S.config.office_address,true)}
+    ${textField('footTextUr','Details in Urdu',pages.footTextUr,true)}
+    ${textField('footCopy','Copyright',pages.footCopy??('© {year} '+S.config.brand_name))}
+    ${textField('footCopyUr','Copyright in Urdu',pages.footCopyUr)}
+    ${textField('footLinks','Links · one Label | URL per line',pages.footLinks??'About | #/about\nPrivacy | #/privacy\nTerms | #/terms\nSocial | social.html\nLocation | location.html',true)}
+    ${textField('footLinksUr','Links in Urdu',pages.footLinksUr,true)}
+    <label class="field">Background<input name="footBg" type="color" value="${e(pages.footBg||pages.primary||'#102434')}"></label>
+    <label class="field">Text colour<input name="footFg" type="color" value="${e(pages.footFg||'#ffffff')}"></label></div>
+    <p class="note">Links can use https://, tel:, mailto: or internal pages such as #/team and #/matches. Reorder lines to change the link order.</p>
     <h2>Public menu</h2>
     <p class="note">Home stays first. Choose four shortcuts for desktop and the top of the phone menu. Remaining pages appear under More. Site controls still apply.</p>
     <div class="form-grid">${['team','matches','live_score','statistics'].map((defaultKey,i)=>`<label class="field">Shortcut ${i+1}<select name="nav${i}">${Object.entries({team:'Playing XI',matches:'Matches',live_score:'Live score',statistics:'Statistics',records:'Records',tournaments:'Tournaments',news:'News',gallery:'Gallery',polls:'Polls',sponsors:'Sponsors',join:'Join',contact:'Contact',about:'About'}).map(([key,title])=>`<option value="${key}" ${(pages['nav'+i]||defaultKey)===key?'selected':''}>${title}</option>`).join('')}</select></label>`).join('')}</div>
@@ -111,6 +128,13 @@ export function editClub(node) {
   form.onsubmit=async event=>{
     event.preventDefault();
     const {logo,toss,tossUr,...clubPages}=Object.fromEntries(new FormData(form));
+    for(const key of ['footLinks','footLinksUr']){
+      for(const row of clubPages[key].split('\n').filter(x=>x.trim())){
+        const [name,href,...extra]=row.split('|');
+        if(!name.trim()||!footerLink(href)||extra.length){control(key).focus();return toast('Footer link must use Label | URL. Check '+row,true)}
+      }
+    }
+    if(clubPages.footImage&&!/^https:\/\//i.test(clubPages.footImage)){control('footImage').focus();return toast('Enter an HTTPS footer logo URL.',true)}
     if(new Set([0,1,2,3].map(i=>clubPages['nav'+i])).size!==4){control('nav0').focus();return toast('Choose four different menu shortcuts.',true)}
     if(clubPages.stream&&!/^https:\/\/(?:[a-z0-9-]+\.)*(?:youtube\.com|youtu\.be|facebook\.com|fb\.watch)\//i.test(clubPages.stream))return toast('Use an HTTPS YouTube or Facebook video link.',true);
     if(clubPages.noticeStart&&clubPages.noticeEnd&&clubPages.noticeEnd<=clubPages.noticeStart)return toast("End must be after start.",true);

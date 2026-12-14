@@ -80,7 +80,7 @@ export function mountWorkspace(sections){
    const input=$('#desk-query'),results=$('#desk-results');
    const rows=sections.map(([key,title])=>[t(title),'Page',()=>jump(key),title]);
    rows.push(['AJTech.dev · Developer card','Shortcut',developer],['Dashboard themes & fonts','Shortcut',()=>$('#personal').click()]);
-   for(const [key,name] of [['club','Logo · banner · colour themes · announcement · toss · homepage builder · sponsors'],['controls','Site settings · privacy · language · login'],['desk','Recycle bin · activity · restore · availability'],['appearance','Public fonts · appearance'],['access','Invitations · team access'],['overview','Export backup']])rows.push([name,'Shortcut',()=>jump(key)]);
+   for(const [key,name] of [['club','Logo · footer · banner · colour themes · announcement · toss · homepage builder · sponsors'],['controls','Site settings · privacy · language · login'],['desk','Recycle bin · activity · restore · availability'],['appearance','Public fonts · appearance'],['access','Invitations · team access'],['overview','Export backup']])rows.push([name,'Shortcut',()=>jump(key)]);
    for(const el of content.querySelectorAll('h2,h3,summary,label.field,label.toggle-row')){
      const label=(el.querySelector('span,strong')?.textContent||el.firstChild?.textContent||'').trim();
      if(!label||label.length>100)continue;

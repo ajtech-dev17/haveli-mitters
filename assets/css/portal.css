@@ -2453,3 +2453,17 @@ dialog.hm-contact::backdrop{background:#050a16ad;backdrop-filter:blur(5px)}
 .hm-contact button{border-radius:50%;background:#ffffff19;color:white;font-size:24px;width:38px;height:38px;cursor:pointer;border:0}
 .hm-contact iframe{display:block;width:100%;height:min(730px,calc(92dvh - 62px));border:0}
 body:has(.hm-contact[open]){overflow:hidden}
+.club-foot{padding:26px clamp(16px,4vw,50px);font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.cf-inner{margin:auto;max-width:1232px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:20px}
+.cf-brand,.club-foot nav,.cf-base{display:flex;gap:15px;align-items:center;flex-wrap:wrap}
+.cf-brand{max-width:100%}
+.cf-brand img{width:62px;height:62px;object-fit:contain}
+.cf-brand strong{font-size:18px;font-weight:800}
+.cf-brand p{margin:3px 0 0;white-space:pre-line;font-size:13px}
+.club-foot nav a{color:inherit;font-weight:650;padding-block:7px}
+.club-foot nav a:hover{text-decoration:underline}
+.cf-base{justify-content:space-between;width:100%;border-top:1px solid #8886;padding-top:14px}
+.cf-base #developer{color:inherit;background:#8882;border:1px solid currentColor;border-radius:12px;padding:10px 14px;font-weight:750;font-size:13px}
+.cf-center,.cf-center .cf-brand{flex-direction:column;text-align:center}
+.cf-center :is(nav,.cf-base){justify-content:center}
+@media(max-width:680px){.cf-inner,.cf-brand,.cf-base,.club-foot nav{justify-content:center;text-align:center}.cf-brand{flex-direction:column;gap:6px}.club-foot{padding-bottom:54px}}

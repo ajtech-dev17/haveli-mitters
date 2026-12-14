@@ -1,6 +1,6 @@
 import {ordered} from '../assets/js/home-order.js';
 import {Ticker,MatchDesk,FormBook,Spotlight,Awards} from './extras.jsx';
-import {S,DEVELOPER,developer,setPref} from '../assets/js/core.js';
+import {S,DEVELOPER,developer,setPref,clubFooter} from '../assets/js/core.js';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import {loadPortal, watchPortal, submitEntry} from './data.js';
@@ -2412,6 +2412,8 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
     }
 
     function PlayingXIView({ state, navigate, lang, onOpenMatchdaySheet }) {
+      const [zoom,setZoom]=useState(false);
+      const board=React.useRef(null);
       const playingXI = state.players.filter((p) => p.isPlayingXI).sort((a,b)=>Number(b.isCaptain)-Number(a.isCaptain)).slice(0, 11);
       const captain = playingXI.find((p) => p.isCaptain);
       const others = playingXI.filter((p) => p.id !== captain?.id);
@@ -2449,6 +2451,7 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
               <h1 className="text-lg sm:text-2xl font-black">{state.clubSettings.shortName} — {I18N[lang].playingXIBtn}</h1>
             </div>
             <div className="flex items-center gap-2">
+              <button className="xi-zoom" type="button" aria-pressed={zoom} onClick={()=>{board.current.scrollLeft=0;setZoom(!zoom)}}>{zoom?(lang==='ur'?'مکمل':'Fit XI'):(lang==='ur'?'بڑا کریں':'Zoom +')}</button>
               <button type="button" onClick={onOpenMatchdaySheet} style={{ backgroundColor: 'var(--hm-secondary)' }} className="px-3.5 py-2 rounded-xl text-stone-950 font-black text-xs shadow inline-flex items-center gap-1.5">
                 <CricketIcon name="scorecard" size={14} />
                 <span>XI Poster</span>
@@ -2460,13 +2463,14 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
             </div>
           </div>
 
+          <div className="xi-viewport" dir="ltr" ref={board} data-zoom={zoom}>
           <div className="hm-lineup rounded-3xl stadium-grid border-2 border-amber-400/50 p-3 sm:p-5 shadow-2xl">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+            <div className="xi-layout">
               {captain && (
                 <button
                   type="button"
                   onClick={() => navigate(`#/player/${captain.id}`)}
-                  className="hm-captain min-w-0 lg:col-span-4 relative rounded-3xl overflow-hidden bg-gradient-to-b from-amber-300/20 via-[#2C1208] to-[#140602] border-2 border-amber-400/70 shadow-xl flex flex-col justify-between text-left group min-h-[270px] sm:min-h-[340px]"
+                  className="hm-captain min-w-0 relative rounded-3xl overflow-hidden bg-gradient-to-b from-amber-300/20 via-[#2C1208] to-[#140602] border-2 border-amber-400/70 shadow-xl flex flex-col justify-between text-left group min-h-[270px] sm:min-h-[340px]"
                 >
                   <div className="hm-captain-label absolute top-3 left-3 z-10 flex items-center gap-1.5">
                     <span className="px-2.5 py-1 rounded-xl bg-amber-400 text-stone-950 font-black text-[10px] uppercase shadow inline-flex items-center gap-1">
@@ -2506,8 +2510,8 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
                 </button>
               )}
 
-              <div className={`${captain?'lg:col-span-8':'lg:col-span-12'} flex flex-col justify-between gap-3`}>
-                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 sm:gap-3">
+              <div className="xi-rest">
+                <div className="xi-grid">
                   {others.map((p) => (
                     <button
                       key={p.id}
@@ -2539,14 +2543,16 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
                   ))}
                 </div>
 
-                <div className="px-4 py-2.5 rounded-2xl bg-[#140602]/90 border border-amber-400/35 text-center text-[11px] sm:text-xs font-black tracking-wide text-amber-300 uppercase whitespace-normal break-words">
-                  {state.toss || (featuredMatch
+                <div dir="auto" className="xi-strip px-4 py-2.5 rounded-2xl bg-[#140602]/90 border border-amber-400/35 text-center text-[11px] sm:text-xs font-black tracking-wide text-amber-300 uppercase whitespace-normal break-words">
+                  {(lang==="ur"&&S.config.lineup?.tossUr) || state.toss || (featuredMatch
                     ? `${state.clubSettings.shortName} • ${featuredMatch.tossSummary || featuredMatch.title}`
                     : `${state.clubSettings.clubName} • Official Playing XI`)}
                 </div>
               </div>
             </div>
           </div>
+          </div>
+          {zoom&&<p className="xi-hint">{lang==='ur'?'تمام کھلاڑی دیکھنے کے لیے دائیں بائیں سوائپ کریں۔':'Swipe sideways to see all players. Tap Fit XI to return.'}</p>}
         </div>
       );
     }
@@ -3814,30 +3820,7 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
         >
           <main className="flex-1">{pageContent}{collection && state[collection].length===0 && <p className="p-8 text-center">{lang==="ur"?"ابھی کوئی اندراج نہیں":"No published entries yet."}</p>}</main>
 
-          <footer className="stadium-grid text-amber-100/90 border-t border-amber-400/25 px-4 sm:px-6 py-5 text-xs">
-            <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <ClubLogo logoUrl={state.clubSettings.logoUrl} size={32} />
-                <div>
-                  <span className="font-black text-amber-300">{state.clubSettings.clubName}</span>
-                  <span className="mx-2 opacity-40">•</span>
-                  <span>{state.clubSettings.homeGround}</span>
-                </div>
-              </div>
-              <div className="flex flex-wrap items-center justify-center gap-3 text-[11px]">
-                <button type="button" onClick={() => navigate('#/about')} className="hover:text-amber-300">{I18N[lang].about}</button>
-                <button type="button" onClick={() => navigate('#/privacy')} className="hover:text-amber-300">{I18N[lang].privacy}</button>
-                <button type="button" onClick={() => navigate('#/terms')} className="hover:text-amber-300">{I18N[lang].terms}</button>
-                <a href="social.html">Social</a><a href="location.html">Location</a><span className="opacity-40">|</span>
-                <span>
-                  {I18N[lang].developedBy}{' '}
-                  <button type="button" onClick={developer} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-white/25 bg-white/10 hover:bg-white/20 text-amber-300 font-black">
-                    {DEVELOPER.brand} · Developer card
-                  </button>
-                </span>
-              </div>
-            </div>
-          </footer>
+          <div onClick={ev=>{if(ev.target.closest('#developer'))developer()}} dangerouslySetInnerHTML={{__html:clubFooter(lang)}}/>
 
           <EdgeDockScrollControls hidden={Boolean(shareMatch || celebrateMatch || idCardPlayer || xiSheetOpen)} />
           <ScorecardShareModal match={shareMatch} state={state} onClose={() => setShareMatch(null)} onToast={showToast} />

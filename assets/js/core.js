@@ -237,7 +237,7 @@ export function shell() {
         "",
       )}</nav><div class="actions">${themeButtons()}<button class="icon-btn menu-btn" id="menu" aria-label="${t("Toggle menu")}" aria-controls="navigation" aria-expanded="false">☰</button></div></div></header>`;
   $("#footer").innerHTML =
-    `<footer class="footer"><div class="wrap footer-grid">${brand()}<small>© ${new Date().getFullYear()} ${e(local(S.config, "brand_name"))}<br>${t("One team. One standard.")}</small><button class="developer-trigger" id="developer"><span class="dev-mark">AJ</span><span><small>${t("Crafted by")}</small><strong>AJTech.dev</strong></span><span>→</span></button></div></footer>${flag("back_to_top") ? `<button class="back-top" aria-label="${t("Back to top")}" data-top>↑</button>` : ""}`;
+    clubFooter(lang()) + `${flag("back_to_top") ? `<button class="back-top" aria-label="${t("Back to top")}" data-top>↑</button>` : ""}`;
   $("#menu")?.addEventListener("click", () => {
     const on = $("#navigation").classList.toggle("open");
     $("#menu").setAttribute("aria-expanded", on);
@@ -433,3 +433,29 @@ window.addEventListener("pagehide", event => {
 window.addEventListener("pageshow", event => {
   if (event.persisted) location.reload();
 });
+
+export function footerLink(raw){
+ const v=String(raw||'').trim();
+ if(/^#\/[a-z0-9_/-]*$/i.test(v))return 'index.html'+v;
+ if(/^(social|location|live|player|index)\.html$/.test(v))return v;
+ if(/^(mailto:|tel:)[^\s<>]+$/i.test(v))return v;
+ if(/^https:\/\//i.test(v))try{return new URL(v).href}catch{}
+ return '';
+}
+export function clubFooter(language){
+ const c=S.config,p=c.clubPages||{},ur=language==='ur';
+ const field=(key,fallback)=>String((ur&&p[key+'Ur'])||(p[key]??fallback)||'').trim();
+ const title=field('footTitle',ur?c.brand_name_ur||c.brand_name:c.brand_name);
+ const body=field('footText',p.ground||c.office_address);
+ const copy=field('footCopy','© {year} '+title).replaceAll('{year}',new Date().getFullYear());
+ const logo=p.footLogo==='off'?'':url(p.footImage||c.logo_url);
+ const links=field('footLinks',ur?'تعارف | #/about\nرازداری | #/privacy\nشرائط | #/terms\nسوشل | social.html\nمقام | location.html':'About | #/about\nPrivacy | #/privacy\nTerms | #/terms\nSocial | social.html\nLocation | location.html');
+ const paint=(v,base)=>/^#[0-9a-f]{6}$/i.test(v)?v:base;
+ const bg=paint(p.footBg,c.clubPages?.primary&&paint(c.clubPages.primary,'#102434')||'#102434');
+ const fg=paint(p.footFg,'#ffffff');
+ return `<footer class="club-foot" style="background:${bg};color:${fg}" dir="${ur?'rtl':'ltr'}">
+ <div class="cf-inner ${p.footAlign==='center'?'cf-center':''}">
+ ${p.footShow==='off'?'':`<div class="cf-brand">${logo?`<img loading="lazy" src="${e(logo)}" alt="">`:''}<div><strong>${e(title)}</strong><p>${e(body)}</p></div></div>
+ <nav>${links.split('\n').map(line=>{const [name,href]=line.split('|'),link=footerLink(href);return link&&name.trim()?`<a href="${e(link)}">${e(name.trim())}</a>`:''}).join('')}</nav>`}
+ <div class="cf-base"><small>${p.footShow==='off'?'':e(copy)}</small><button type="button" id="developer">${e(DEVELOPER.brand)} · ${ur?'ڈویلپر کارڈ':'Developer card'}</button></div></div></footer>`;
+}
