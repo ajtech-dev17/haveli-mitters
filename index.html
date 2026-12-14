@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Haveli Mitters Cricket Club | Official Portal &amp; Club Management</title>
+  <meta name="description" content="Official single-club website, live scoreboard, player statistics, and zero-trust management system for Haveli Mitters Cricket Club." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <style>
+    :root {
+      --hm-primary: #2C1208;
+      --hm-primary-deep: #170803;
+      --hm-secondary: #EAB308;
+      --hm-accent: #9A3412;
+      --hm-text-accent: #85380C;
+      --hm-badge-bg: #FEF3C7;
+      --hm-badge-text: #78350F;
+      --hm-surface: #F6F3EE;
+      --hm-card: #FFFFFF;
+      --hm-border: #E2D9CE;
+      --hm-muted: #574B42;
+    }
+    html.dark {
+      --hm-text-accent: #FBBF24;
+      --hm-badge-bg: rgba(251, 191, 36, 0.16);
+      --hm-badge-text: #FDE68A;
+      --hm-surface: #0C0806;
+      --hm-card: #17100C;
+      --hm-border: #2E221A;
+      --hm-muted: #C2B6AC;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: var(--hm-surface);
+      overflow-x: hidden;
+      word-wrap: break-word;
+    }
+    [dir="rtl"] body,
+    [dir="rtl"] .font-urdu-auto {
+      font-family: 'Noto Nastaliq Urdu', 'Inter', serif;
+      line-height: 2.25;
+      letter-spacing: 0;
+    }
+    [dir="rtl"] h1, [dir="rtl"] h2, [dir="rtl"] h3, [dir="rtl"] button, [dir="rtl"] span, [dir="rtl"] p, [dir="rtl"] label {
+      line-height: 2.1;
+    }
+    .stadium-grid {
+      background:
+        radial-gradient(circle at 86% 14%, color-mix(in srgb, var(--hm-secondary) 24%, transparent), transparent 48%),
+        radial-gradient(circle at 12% 86%, color-mix(in srgb, var(--hm-accent) 28%, transparent), transparent 54%),
+        linear-gradient(135deg, var(--hm-primary-deep) 0%, var(--hm-primary) 55%, var(--hm-primary-deep) 100%);
+    }
+    .pitch-stripes {
+      background-image: repeating-linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.03) 0px,
+        rgba(255, 255, 255, 0.03) 24px,
+        transparent 24px,
+        transparent 48px
+      );
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.25); }
+    }
+    .live-dot { animation: pulseDot 1.4s infinite ease-in-out; }
+    @keyframes trophyPop {
+      0% { opacity: 0; transform: scale(0.84) translateY(14px); }
+      70% { opacity: 1; transform: scale(1.02) translateY(-2px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .celebration-pop { animation: trophyPop 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  </style>
+<link rel="stylesheet" href="assets/portal.css">
+<link rel="preconnect" href="https://hpilrxkkjbvvpooivcqb.supabase.co" crossorigin>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E">
+<script defer src="assets/vendor/supabase-2.119.0.js"></script>
+<script src="assets/js/config.js"></script>
+<script type="module" src="assets/portal.js"></script>
+</head>
+<body class="bg-[var(--hm-surface)] text-[#18110C] dark:text-[#F8F4EF] antialiased selection:bg-amber-400 selection:text-stone-950">
+<div id="root"><p class="brand-loading-ring" style="padding:3rem;text-align:center">Haveli Mitters</p></div></body></html>

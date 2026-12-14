@@ -1,0 +1,8 @@
+Haveli Mitters • Existing HM project
+1. Supabase SQL Editor mein sql/club.sql ek dafa run karein. HM-Portal-Update.sql isi ki copy hai.
+2. Existing admin account use karein. Setup, migration aur first-owner scripts dobara na chalayein.
+3. ZIP extract karein. Files aur .github folder repo root mein push karein. Settings > Pages > GitHub Actions.
+4. admin.html se sign in karein. Club & toss, squad aur live scoring check karein.
+5. Public page par 24 ghante se inactive live matches hide hote hain. Data delete nahi hota.
+Local preview ke liye npm ci aur node scripts/build-site.mjs phir python -m http.server 8080 -d dist
+Older setup docs are for fresh installations. Keep the existing HM configuration for this release.
