@@ -1406,36 +1406,7 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
           />
         );
       }
-      return (
-        <svg width={size} height={size} viewBox="0 0 120 120" fill="none" className={`shrink-0 drop-shadow-md ${className}`} aria-label="Haveli Mitters Cricket Club Crest">
-          <defs>
-            <linearGradient id="hmGold" x1="15" y1="10" x2="105" y2="110" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#FFE17D" />
-              <stop offset="50%" stopColor="#EAB308" />
-              <stop offset="100%" stopColor="#B87A0E" />
-            </linearGradient>
-            <linearGradient id="hmBrown" x1="20" y1="15" x2="100" y2="105" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#4F210E" />
-              <stop offset="100%" stopColor="#260D04" />
-            </linearGradient>
-          </defs>
-          <g transform="rotate(-38 60 60)">
-            <rect x="53" y="8" width="14" height="72" rx="5" fill="url(#hmGold)" stroke="#260D04" strokeWidth="3" />
-            <rect x="57" y="78" width="6" height="28" rx="3" fill="#FFF7E6" stroke="#260D04" strokeWidth="2.5" />
-          </g>
-          <g transform="rotate(38 60 60)">
-            <rect x="53" y="8" width="14" height="72" rx="5" fill="url(#hmGold)" stroke="#260D04" strokeWidth="3" />
-            <rect x="57" y="78" width="6" height="28" rx="3" fill="#FFF7E6" stroke="#260D04" strokeWidth="2.5" />
-          </g>
-          <circle cx="60" cy="44" r="21" fill="url(#hmBrown)" stroke="url(#hmGold)" strokeWidth="3.5" />
-          <path d="M49 27C55 37 55 51 49 61" stroke="url(#hmGold)" strokeWidth="2.4" strokeLinecap="round" />
-          <path d="M55 25C61 36 61 52 55 63" stroke="url(#hmGold)" strokeWidth="2.4" strokeLinecap="round" />
-          <path d="M68 29C74 38 74 50 68 59" stroke="#FFF7E6" strokeWidth="2.2" strokeLinecap="round" />
-          <path d="M16 62C16 55 23 52 31 54L60 61L89 54C97 52 104 55 104 62V82C104 95 60 112 60 112C60 112 16 95 16 82V62Z" fill="url(#hmBrown)" stroke="url(#hmGold)" strokeWidth="4" />
-          <text x="60" y="81" textAnchor="middle" fill="#FFF7E6" fontSize="20" fontWeight="900" fontFamily="Inter, sans-serif">Haveli</text>
-          <text x="60" y="96" textAnchor="middle" fill="url(#hmGold)" fontSize="11" fontWeight="900" letterSpacing="1.6" fontFamily="Inter, sans-serif">MITTERS</text>
-        </svg>
-      );
+      return null;
     }
 
     function PlayerAvatar({ player, size = 'md' }) {
@@ -1901,7 +1872,7 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
           )}
           <button
             type="button"
-            onClick={toggleTheme}
+            style={state.websiteSettings.pageToggles.theme_switch===false?{display:"none"}:{}} onClick={toggleTheme}
             title="Toggle Light / Dark Mode"
             aria-label="Toggle Light / Dark Mode"
             className="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-amber-200 flex items-center justify-center border border-white/15"
@@ -2095,6 +2066,27 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
     /* ============================================================================
        6. PUBLIC VIEWS (100% READ-ONLY FOR VISITORS)
        ============================================================================ */
+    function Announcement({page,ur}){
+      const [now,setNow]=useState(Date.now);
+      const start=page.noticeStart?Date.parse(page.noticeStart+'+05:00'):-Infinity;
+      const end=page.noticeEnd?Date.parse(page.noticeEnd+'+05:00'):Infinity;
+      useEffect(()=>{
+        const next=now<start?start:end;
+        if(!Number.isFinite(next)||now>=next)return;
+        const timer=setTimeout(()=>setNow(Date.now()),Math.min(86400000,next-now+10));
+        return ()=>clearTimeout(timer);
+      },[now,start,end]);
+      const message=(ur?page.noticeUr?.trim():page.notice?.trim())||page.notice?.trim()||page.noticeUr?.trim();
+      if(!message||!(now>=start&&now<end))return null;
+      const kind=page.noticeKind||'News';
+      const label=ur?({'News':'خبر','Trials':'ٹرائلز','Match day':'میچ','Urgent':'اہم اعلان'}[kind]||'اعلان'):kind;
+      return <aside role="status" className="hm-notice" data-kind={kind}>
+        <div className="max-w-7xl mx-auto flex items-center gap-3 px-4 sm:px-6 py-3">
+          <strong>{label}</strong><span dir="auto">{message}</span>
+        </div>
+      </aside>;
+    }
+
     function HomeView({ state, navigate, lang, onShareMatch }) {
       const liveMatch = state.matches.find((m) => m.status === 'Live');
       const upcomingMatches = state.matches.filter((m) => m.status === 'Upcoming');
@@ -2104,53 +2096,37 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
       const totalRuns = state.players.reduce((s, p) => s + (Number(p.historicalBaseStats.runs) || 0), 0);
       const totalWickets = state.players.reduce((s, p) => s + (Number(p.historicalBaseStats.wickets) || 0), 0);
       const hs = state.websiteSettings.homeSections;
+      const page=S.config.clubPages||{},ur=lang==='ur',club=state.clubSettings;
+      const spot=hs.upcoming_recent&&page.spot!=='off'&&(upcomingMatches[0]||recentMatches[0]);
+      const art=!!(liveMatch||club.logoUrl||spot);
 
       return (
         <div className="space-y-8 pb-12">
+          <Announcement page={page} ur={ur}/>
           {hs.hero && (
-            <section className="relative overflow-hidden stadium-grid pitch-stripes text-white border-b border-amber-400/25">
-              {state.websiteSettings.heroPosterUrl && (
-                <img
-                  src={state.websiteSettings.heroPosterUrl}
-                  alt="Stadium Poster"
-                  className="absolute inset-0 w-full h-full object-cover opacity-20 mix-blend-luminosity pointer-events-none"
-                  onError={(e) => { e.currentTarget.style.display = 'none'; }}
-                />
-              )}
-              <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                <div className={liveMatch?'lg:col-span-7 space-y-4':'lg:col-span-8 space-y-4'}>
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-200 text-[11px] font-black uppercase tracking-wider">
-                    <CricketIcon name="batting" size={14} />
-                    <span>{I18N[lang].officialPortalBadge} {state.clubSettings.foundedYear}</span>
-                  </div>
-                  <h1 className="text-3xl sm:text-5xl font-black tracking-tight leading-tight">
-                    {lang === 'ur' ? state.clubSettings.clubNameUr : state.clubSettings.clubName}
-                  </h1>
-                  <p className="text-base sm:text-lg font-bold text-amber-300">
-                    {lang === 'ur' ? state.clubSettings.taglineUr : state.clubSettings.tagline}
-                  </p>
-                  <p className="text-xs sm:text-sm text-amber-100/85 max-w-2xl leading-relaxed">
-                    {lang === 'ur' ? state.clubSettings.descriptionUr : state.clubSettings.description}
-                  </p>
-                  <div className="flex flex-wrap gap-2.5 pt-2">
-                    <button type="button" onClick={() => navigate('#/live-score')} style={{ backgroundColor: 'var(--hm-secondary)' }} className="px-5 py-3 rounded-2xl text-stone-950 font-black text-xs sm:text-sm shadow-lg hover:opacity-95 inline-flex items-center gap-2">
-                      <CricketIcon name="live" size={15} />
-                      <span>{I18N[lang].liveMatchCenterBtn}</span>
-                    </button>
-                    <button type="button" onClick={() => navigate('#/team')} className="px-5 py-3 rounded-2xl bg-white/15 hover:bg-white/25 text-white font-black text-xs sm:text-sm border border-white/25 inline-flex items-center gap-2">
-                      <CricketIcon name="team" size={15} />
-                      <span>{I18N[lang].playingXIBtn}</span>
-                    </button>
-                    <button type="button" hidden={state.websiteSettings.pageToggles.roster===false} onClick={() => navigate('#/roster')} className="px-5 py-3 rounded-2xl bg-black/35 hover:bg-black/50 text-amber-200 font-black text-xs sm:text-sm border border-amber-400/30 inline-flex items-center gap-2">
-                      <Icon name="players" size={15} />
-                      <span>{I18N[lang].allPlayersBtn} ({state.players.length})</span>
-                    </button>
+            <section className="hm-hero stadium-grid">
+              {state.websiteSettings.heroPosterUrl&&<img className="hm-photo" src={state.websiteSettings.heroPosterUrl} fetchPriority="high" alt="" onError={e=>e.currentTarget.hidden=true}/>}
+              <div className={'hm-field max-w-7xl mx-auto '+(art?'':'hm-solo')}>
+                <div className="hm-copy">
+                  <div className="hm-kicker"><CricketIcon name="batting" size={19}/>{I18N[lang].officialPortalBadge} {club.foundedYear}</div>
+                  <h1>{ur?page.headlineUr||club.clubNameUr:page.headlineHome||club.clubName}</h1>
+                  <strong>{ur?club.taglineUr:club.tagline}</strong>
+                  <p>{ur?page.introUr||club.descriptionUr:page.intro||club.description}</p>
+                  <div className="hm-actions">
+                    {state.websiteSettings.pageToggles.live_score!==false&&<button onClick={()=>navigate('#/live-score')}><CricketIcon name="live" size={18}/>{I18N[lang].liveMatchCenterBtn}</button>}
+                    {state.websiteSettings.pageToggles.roster!==false&&<button onClick={()=>navigate('#/team')}><Icon name="players" size={17}/>{I18N[lang].playingXIBtn}</button>}
                   </div>
                 </div>
-
-                {!liveMatch && <div className="hidden lg:flex lg:col-span-4 justify-center"><ClubLogo className="hm-motion" logoUrl={state.clubSettings.logoUrl} size={218}/></div>}
+                {!liveMatch&&art&&<div className="hm-side">
+                  <ClubLogo className="hm-motion" logoUrl={club.logoUrl} size={205}/>
+                  {spot&&<button className="hm-fixture" onClick={()=>navigate('#/matches')}>
+                    <span>{spot.status==='Upcoming'?(ur?'اگلا میچ':'Next match'):(ur?'تازہ نتیجہ':'Latest result')} · {spot.date}</span>
+                    <b>vs {spot.opponentName} ↗</b>
+                    <small>{spot.status==='Upcoming'?[spot.time,spot.venue].filter(Boolean).join(' · '):spot.resultSummary}</small>
+                  </button>}
+                </div>}
                 {liveMatch && (
-                  <div className="lg:col-span-5 rounded-3xl bg-black/45 backdrop-blur-md border border-amber-400/40 p-5 space-y-4 shadow-2xl">
+                  <div className="rounded-3xl bg-black/45 backdrop-blur-md border border-amber-400/40 p-5 space-y-4 shadow-2xl">
                     <div className="flex items-center justify-between gap-2">
                       <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-black text-[10px] uppercase ${liveMatch.status === 'Live' ? 'bg-red-600 text-white' : 'bg-emerald-600 text-white'}`}>
                         {liveMatch.status === 'Live' && <span className="w-2 h-2 rounded-full bg-white live-dot" />} {translateStatus(lang, liveMatch.status)}
@@ -2193,7 +2169,7 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
 
           <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-8">
             {hs.club_stats && (
-              <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+              <section className="hm-numbers grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                 {[
                   { label: I18N[lang].registeredSquad, value: `${state.players.length} ${I18N[lang].playersUnit}`, icon: <Icon name="players" size={22} /> },
                   { label: I18N[lang].clubCareerRuns, value: totalRuns.toLocaleString(), icon: <CricketIcon name="batting" size={22} /> },
@@ -3657,7 +3633,12 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
         else root.classList.remove('dark');
         root.style.setProperty('--hm-primary', state.websiteSettings.primaryColor);
         root.style.setProperty('--hm-secondary', state.websiteSettings.secondaryColor);
-        root.style.setProperty('--hm-accent', state.websiteSettings.accentColor);
+        const primary=state.websiteSettings.primaryColor, gold=state.websiteSettings.secondaryColor;
+        root.style.setProperty('--hm-primary-deep','color-mix(in srgb,'+primary+' 38%,black)');
+        root.style.setProperty('--hm-accent',primary);
+        root.style.setProperty('--hm-text-accent',root.classList.contains('dark')?gold:primary);
+        root.style.setProperty('--hm-surface',root.classList.contains('dark')?'color-mix(in srgb,'+primary+' 24%,#060809)':'color-mix(in srgb,'+primary+' 5%,white)');
+        root.dataset.motion=S.config.clubPages?.motion||'on';
       }, [state.websiteSettings]);
 
       useEffect(() => {
@@ -3780,7 +3761,7 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
           lang={lang}
           setLang={setLang}
           toggleTheme={() => {
-            localStorage.setItem('hm-portal-theme',state.websiteSettings.themeMode==='dark'?'light':'dark');
+            localStorage.setItem('hm-mode-'+(S.config.clubPages?.mode||S.config.default_theme),state.websiteSettings.themeMode==='dark'?'light':'dark');
             setState((p) => ({
               ...p,
               websiteSettings: { ...p.websiteSettings, themeMode: p.websiteSettings.themeMode === 'dark' ? 'light' : 'dark' },

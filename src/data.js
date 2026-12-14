@@ -70,18 +70,25 @@ function withScore(base,v){
     liveBannerText:live?'LIVE · '+matches[0].title+' · '+current.runs+'/'+current.wickets:''}};
 }
 export async function loadPortal(){
-  await settings();
+  const [,revision]=await Promise.all([settings(),stamp()]);
   if(!db()||S.loadError)throw Error('Connection unavailable');
   const c=S.config,pages=c.clubPages||{},f=c.flags;
-  const [people,games,stats,media,score,revision]=await Promise.all([
+  const [people,games,stats,media,score]=await Promise.all([
     all('players',true),all('matches',true),all('stats'),flag('moments')?all('media',true):[],
-    liveRequest(),stamp()]);
+    liveRequest()]);
   version=revision;
   roster=people.sort((a,b)=>a.display_order-b.display_order||a.jersey-b.jersey);
   const allowed=new Set(people.map(p=>p.id));
   const played=new Set(games.filter(g=>g.status==='completed').map(g=>g.id));
-  const rows=stats.filter(r=>allowed.has(r.player_id)&&played.has(r.match_id));
-  fixtures=games.filter(g=>g.status!=='upcoming'||Date.parse(g.starts_at)>=Date.now()).sort((a,b)=>Date.parse(b.starts_at)-Date.parse(a.starts_at)).map(m=>fixture(m,rows.filter(r=>r.match_id===m.id)));
+  const byPlayer=new Map(), byMatch=new Map();
+  for(const row of stats){
+    if(!allowed.has(row.player_id)||!played.has(row.match_id))continue;
+    for(const [map,key] of [[byPlayer,row.player_id],[byMatch,row.match_id]]){
+      if(!map.has(key))map.set(key,[]);
+      map.get(key).push(row);
+    }
+  }
+  fixtures=games.filter(g=>g.status!=='upcoming'||Date.parse(g.starts_at)>=Date.now()).sort((a,b)=>a.status===b.status&&a.status==="upcoming"?Date.parse(a.starts_at)-Date.parse(b.starts_at):a.status==="upcoming"?-1:b.status==="upcoming"?1:Date.parse(b.starts_at)-Date.parse(a.starts_at)).map(m=>fixture(m,byMatch.get(m.id)||[]));
   const lines=k=>(pages[k]||'').split('\n').map(x=>x.trim()).filter(Boolean);
   const [question,...choices]=lines('poll');
   let counts={};
@@ -103,25 +110,33 @@ export async function loadPortal(){
   });
   const gallery=media.filter(x=>x.kind==='moment').map(x=>({...x,imageUrl:url(x.url),date:x.created_at?.slice(0,10)}));
   const polls=choices.length>1?[{id:'poll',question,status:'active',options:choices.map((text,id)=>({id:String(id),text,votes:Number(counts[text])||0}))}]:[];
-  const base={language:lang(),players:roster.map(p=>player(p,rows.filter(r=>r.player_id===p.id))),
+  const base={language:lang(),players:roster.map(p=>player(p,byPlayer.get(p.id)||[])),
     winRate:played.size?Math.round(100*games.filter(g=>played.has(g.id)&&g.result==='won').length/played.size)+'%':'—',
     news,sponsors,tournaments,gallery,polls,toss:c.lineup?.toss||'',
     clubSettings:{clubName:c.brand_name,clubNameUr:c.brand_name_ur,shortName:c.brand_name,logoUrl:url(c.logo_url),
       tagline:c.headline,taglineUr:c.headline_ur,description:pages.about||c.subtitle,descriptionUr:pages.about_ur||c.subtitle_ur,
       city:c.office_address,homeGround:pages.ground||c.office_address,foundedYear:pages.year||'2016'},
-    websiteSettings:{themeMode:localStorage.getItem('hm-portal-theme')||pages.mode||'light',
+    websiteSettings:{themeMode:(f.theme_switch!==false && localStorage.getItem('hm-mode-'+(pages.mode||c.default_theme)))||pages.mode||c.default_theme||'light',
       primaryColor:pages.primary||'#2C1208',secondaryColor:pages.gold||'#EAB308',accentColor:'#9A3412',
       menuLayout:'horizontal',heroPosterUrl:url(pages.banner),bilingualEnabled:f.language_switch!==false,
       maintenanceMode:f.maintenance,pageToggles:{...f,roster:f.squad,live_score:f.live,statistics:f.stats,gallery:f.moments},
       homeSections:{hero:true,club_stats:f.stats,upcoming_recent:f.matches,top_performers:f.leaders,
         latest_news:news.length>0,sponsors_strip:sponsors.length>0,join_cta:f.club}}};
+  for(const k in base.websiteSettings.homeSections)if(pages[k]==='off')base.websiteSettings.homeSections[k]=false;
   return withScore(base,score);
 }
 export function watchPortal(setState){
   let active=true,busy=false;
-  hydratePortraits(roster,p=>{
+  let hydrated=false;
+  function photos(){
+    if(hydrated||!active)return;
+    hydrated=true;
+    hydratePortraits(roster,p=>{
     if(active)setState(s=>({...s,players:s.players.map(x=>x.id===p.id?{...x,photoUrl:p._photo}:x)}));
   });
+  }
+  const delay=setTimeout(photos,location.hash.includes('team')?0:550);
+  window.addEventListener('hashchange',photos);
   async function refresh(){
     if(document.hidden||busy)return;
     busy=true;
@@ -135,7 +150,7 @@ export function watchPortal(setState){
   }
   const timer=setInterval(refresh,5000);
   document.addEventListener('visibilitychange',refresh);
-  return ()=>{active=false;clearInterval(timer);clearPortraits();document.removeEventListener('visibilitychange',refresh)};
+  return ()=>{active=false;clearTimeout(delay);window.removeEventListener("hashchange",photos);clearInterval(timer);clearPortraits();document.removeEventListener('visibilitychange',refresh)};
 }
 export async function submitEntry(kind,data){
   const {photoUrl,...fields}=data;

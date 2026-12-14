@@ -35,7 +35,7 @@ let tab = "overview",
   geoLast = 0;
 const sections = [
   ["overview", "Dashboard"],
-  ["club", "Club & toss"],
+  ["club", "Design, club & toss"],
   ["players", "Players"],
   ["matches", "Matches"],
   ["live", "Live scoring"],
@@ -257,6 +257,12 @@ function collection() {
         JSON.stringify(x).toLowerCase().includes(q) &&
         (!pub || x.published === (pub === "live")),
     );
+    if(table==="players"){
+      let summary=document.getElementById("xi-summary");
+      if(!summary){summary=document.createElement("p");summary.id="xi-summary";summary.className="note";$("#records").before(summary)}
+      const n=items.filter(x=>x.published&&x.status==="active"&&x.inSquad).length;
+      summary.textContent=items.some(x=>!("in_squad" in x))?"Squad field unavailable. Run sql/squad-toggle.sql in Supabase, then reload.":("Playing XI · "+n+"/11 active published players selected. "+(n>11?"Uncheck "+(n-11)+" to choose the exact XI.":n<11?"Select "+(11-n)+" more.":"Lineup complete."));
+    }
     $("#records").innerHTML = list.length
       ? `<div class="table-wrap"><table><thead><tr><th>${t("Name")}</th><th>${t("Status")}</th>${table === "players" ? `<th>${t("In Squad")}</th>` : ""}<th>${t("Date")}</th><th>${t("Edit")}</th></tr></thead><tbody>${list.map((x) => `<tr><td><strong>${e(local(x, table === "players" ? "name" : table === "matches" ? "opponent" : "title"))}</strong><br><small>${e(table === "players" ? "#" + x.jersey + " · " + t(x.role) : table === "matches" ? x.season + " · " + t(x.status) : t(x.kind) + " · " + t(x.category))}</small></td><td><span class="badge">${t(x.published ? "Published" : "Draft")}</span></td>${table === "players" ? `<td><label><input type="checkbox" data-squad-toggle="${x.id}" ${x.inSquad !== false ? "checked" : ""}> <span class="sr-only">${t("In Squad")}</span></label></td>` : ""}<td>${date(x.starts_at || x.created_at, true)}</td><td><button class="text-btn" data-edit="${x.id}">${t("Edit")} →</button></td></tr>`).join("")}</tbody></table></div>`
       : empty(q ? "Nothing matches your search" : "No records yet");
@@ -280,14 +286,15 @@ function collection() {
               db()
                 .from("hm_players")
                 .update({ in_squad: next })
-                .eq("id", player.id),
+                .eq("id", player.id).select("in_squad").single(),
             );
+            player.in_squad=next;
             player.inSquad = next;
             toast(t("Saved."));
             draw();
           } catch (err) {
             input.checked = !next;
-            toast(err.message, true);
+            toast(/in_squad/i.test(err.message)?"Run sql/squad-toggle.sql in Supabase SQL Editor, then reload Players.":err.message, true);
           } finally {
             input.disabled = false;
           }
@@ -455,7 +462,7 @@ function editor(table, record) {
             payload.photo_url !== record.photo_url
           )
             payload.photo_path = null;
-          payload.in_squad = record.id ? record.inSquad !== false : true;
+          // The dedicated squad control owns this field. Inserts use the database default.
         } else if (file) payload.url = await upload(file);
         if (table === "media" && !url(payload.url))
           throw Error(t("Add a valid https URL or upload a file."));

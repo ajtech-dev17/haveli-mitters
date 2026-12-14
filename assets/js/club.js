@@ -1,4 +1,4 @@
-import { S, e, lang, db, api, toast, local } from "./core.js";
+import { upload, S, e, lang, db, api, toast, local } from "./core.js";
 const fields = {
   about: ["About the club","کلب کا تعارف"],
   news: ["Club news","کلب کی خبریں"],
@@ -15,38 +15,106 @@ function textField(name, label, value="", multi=false) {
     : `<input name="${name}" value="${e(value)}">`;
   return `<label class="field"><span>${e(label)}</span>${input}</label>`;
 }
+async function bannerFile(file){
+  if(!globalThis.createImageBitmap || !['image/png','image/jpeg'].includes(file.type)||file.size<220000||file.size>5242880)return file;
+  let bitmap;
+  try{
+    bitmap=await createImageBitmap(file);
+    const scale=Math.min(1,1800/bitmap.width,1200/bitmap.height);
+    const canvas=document.createElement('canvas');
+    canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+    canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+    canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);
+    const blob=await new Promise(done=>canvas.toBlob(done,'image/webp',0.84));
+    if(blob?.type==='image/webp'&&blob.size<file.size)return new File([blob],'banner.webp',{type:blob.type});
+  }catch{}finally{bitmap?.close()}
+  return file;
+}
 export function editClub(node) {
   const pages=S.config.clubPages || {};
+  const themes=[
+    ["Heritage","#401909","#ffcb45"],["Pakistan Green","#064736","#a6f592"],
+    ["Royal Blue","#123781","#76dfff"],["Crimson","#730e26","#ffd294"],
+    ["Midnight","#182237","#e2ecff"],["Violet","#462078","#edbaff"],
+    ["Ocean","#09475b","#66f5df"],["Graphite","#27272a","#ff995e"]
+  ];
+  const switches={hero:"Main banner",motion:"Logo animation",spot:"Match spotlight",club_stats:"Squad statistics",upcoming_recent:"Fixtures & results",top_performers:"Top players",latest_news:"News",sponsors_strip:"Sponsors",join_cta:"Join the club"};
+  const imageControl=(key,label,value)=>`<section class="admin-card"><h3>${label}</h3>
+    <img id="${key}-view" style="max-width:100%;height:104px;object-fit:contain" alt="" ${value&&/^https?:/.test(value)?'src="'+e(value)+'"':'hidden'}>
+    ${textField(key,label+' URL',value)}
+    <input type="file" id="${key}-pick" accept="image/png,image/jpeg,image/webp">
+    <button type="button" class="btn secondary" id="${key}-clear">Remove ${label}</button></section>`;
   node.innerHTML=`<form class="admin-card"><h2>Playing XI</h2>
     <p class="note">Select 11 active, published players under Players using In Squad. Edit leadership and display order on their profiles.</p>
     <div class="form-grid">${textField('toss','Toss announcement',S.config.lineup?.toss)}
     ${textField('tossUr','Toss announcement (Urdu)',S.config.lineup?.tossUr)}</div>
+    <h2>Homepage announcement</h2>
+    <p class="note">One pinned message above the banner. Leave both messages blank to remove. Optional dates use Pakistan time (UTC+5). Schedule display only. Saved messages are public data.</p>
+    <div class="form-grid">
+    ${textField("notice","Announcement",pages.notice,true)}
+    ${textField("noticeUr","اعلان",pages.noticeUr,true)}
+    <label class="field">Label<select name="noticeKind">${["News","Trials","Match day","Urgent"].map(k=>`<option ${pages.noticeKind===k?'selected':''}>${k}</option>`).join('')}</select></label>
+    ${["Start","End"].map(k=>`<label class="field">${k} (PKT)<input type="datetime-local" name="notice${k}" value="${e(pages['notice'+k]||'')}"></label>`).join('')}
+    </div>
     <h2>Portal design</h2><div class="form-grid">
     ${textField("ground","Home ground",pages.ground)}
     ${textField("year","Founded",pages.year||"2016")}
-    ${textField("banner","Homepage photo URL",pages.banner)}
+    ${imageControl('logo','Logo',S.config.logo_url)}${imageControl('banner','Banner',pages.banner)}
+    ${textField('headlineHome','Homepage title (optional)',pages.headlineHome)}
+    ${textField('headlineUr','Homepage title in Urdu',pages.headlineUr)}
+    ${textField('intro','Homepage introduction',pages.intro,true)}
+    ${textField('introUr','Introduction in Urdu',pages.introUr,true)}
+    </div><h3>Colour themes</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:16px 0">
+    ${themes.map(([name,bg,fg],i)=>`<button type="button" data-preset="${i}" style="border:2px solid transparent;border-radius:12px;background:${bg};color:${fg};padding:18px;font-weight:bold">● ${name}</button>`).join('')}</div>
+    <div id="sample" style="padding:24px;border-radius:12px;font-size:22px;font-weight:bold">${e(S.config.brand_name)}</div><div class="form-grid">
     <label class="field">Default theme<select name="mode"><option>light</option><option ${pages.mode==="dark"?"selected":""}>dark</option></select></label>
     <label class="field">Main colour<input type="color" name="primary" value="${e(pages.primary||'#2c1208')}"></label>
     <label class="field">Button colour<input type="color" name="gold" value="${e(pages.gold||'#eab308')}"></label></div>
+    <h3>Homepage sections</h3><div class="form-grid">${Object.entries(switches).map(([key,label])=>`<label class="field">${label}<select name="${key}"><option value="on">On</option><option value="off" ${pages[key]==='off'?'selected':''}>Off</option></select></label>`).join('')}</div>
     <h2>Club page</h2><p>One entry per line. News uses Title | Story. Sponsors use Name | Tier. Tournaments use Title | Format | Venue | Status | Description | Team,Played,Won,Lost,NRR,Points. Add another team after each |.</p><p>Leave a section blank to hide it. For a poll, write the question on the first line and one choice per line below.</p>
     <div class="form-grid">${Object.entries(fields).map(([key,[label]])=>textField(key,label,pages[key],true)+textField(key+'_ur',label+' (Urdu)',pages[key+'_ur'],true)).join('')}</div>
-    <button class="btn">Publish club page and toss</button></form>
+    <button type="submit" class="btn">Publish design, club page and toss</button></form>
     <section class="admin-card"><h2>Trials, messages & treasury</h2>
     <form id="entry"><select name="kind"><option>Income</option><option>Expense</option></select>
     <input name="amount" type="number" min="1" required placeholder="PKR"><input name="details" required placeholder="Description"><button class="btn">Record</button></form>
     <div id="inbox"></div></section>`;
   const form=node.querySelector("form");
+  const control=k=>form.elements.namedItem(k);
+  const sample=()=>{const bg=control('primary').value,fg=control('gold').value;
+    Object.assign(form.querySelector('#sample').style,{background:bg,color:fg});
+    form.querySelectorAll('[data-preset]').forEach(b=>{const [,a,c]=themes[b.dataset.preset];b.style.borderColor=a===bg&&c===fg?fg:'transparent';});
+  };
+  for(const b of form.querySelectorAll('[data-preset]')) b.onclick=()=>{
+    const [,a,c]=themes[b.dataset.preset];control('primary').value=a;control('gold').value=c;sample();
+  };
+  control('primary').oninput=control('gold').oninput=sample;sample();
+  for(const key of ['logo','banner']){
+    const pick=form.querySelector('#'+key+'-pick'),view=form.querySelector('#'+key+'-view'),input=control(key);
+    const show=v=>{if(view.src.startsWith('blob:'))URL.revokeObjectURL(view.src);view.hidden=!v;if(v)view.src=v;else view.removeAttribute('src')};
+    pick.onchange=()=>show(pick.files.length?URL.createObjectURL(pick.files[0]):input.value);
+    input.oninput=()=>{pick.value='';show(/^https?:/.test(input.value)?input.value:'')};
+    form.querySelector('#'+key+'-clear').onclick=()=>{input.value='';input.oninput()};
+  }
   form.onsubmit=async event=>{
     event.preventDefault();
-    const {toss,tossUr,...clubPages}=Object.fromEntries(new FormData(form));
-    const config={...S.config,clubPages,lineup:{toss,tossUr}};
-    form.querySelector("button").disabled=true;
+    const {logo,toss,tossUr,...clubPages}=Object.fromEntries(new FormData(form));
+    if(clubPages.noticeStart&&clubPages.noticeEnd&&clubPages.noticeEnd<=clubPages.noticeStart)return toast("End must be after start.",true);
+    const config={...S.config,logo_url:logo.trim(),clubPages:{...pages,...clubPages},lineup:{...S.config.lineup,toss,tossUr}};
+    form.querySelector("[type=submit]").disabled=true;
     try {
+      for(const key of ['logo','banner']){
+        const file=form.querySelector('#'+key+'-pick').files[0];
+        const v=file?await upload(key==="banner"?await bannerFile(file):file):control(key).value.trim();
+        if(v&&!/^https:\/\//i.test(v))throw Error("Use an HTTPS image URL.");
+        if(key==='logo')config.logo_url=v;else config.clubPages.banner=v;
+      }
       S.revision=await api(db().rpc("hm_publish_settings",{p_config:config,p_revision:S.revision}));
       S.config=config;
+      control('logo').value=config.logo_url;control('banner').value=config.clubPages.banner;
+      for(const key of ['logo','banner'])form.querySelector('#'+key+'-pick').value='';
       toast("Published.");
     } catch(err){toast(err.message,true)}
-    finally{form.querySelector("button").disabled=false}
+    finally{form.querySelector("[type=submit]").disabled=false}
   };
   const inbox=node.querySelector("#inbox");
   async function refresh(){
