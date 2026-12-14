@@ -1,3 +1,5 @@
+import {ordered} from '../assets/js/home-order.js';
+import {Ticker,MatchDesk,FormBook,Spotlight,Awards} from './extras.jsx';
 import {S} from '../assets/js/core.js';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
@@ -2102,7 +2104,7 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
 
       return (
         <div className="space-y-8 pb-12">
-          <Announcement page={page} ur={ur}/>
+          <Announcement page={page} ur={ur}/><Ticker page={page} news={state.news} ur={ur}/>
           {hs.hero && (
             <section className="hm-hero stadium-grid">
               {state.websiteSettings.heroPosterUrl&&<img className="hm-photo" src={state.websiteSettings.heroPosterUrl} fetchPriority="high" alt="" onError={e=>e.currentTarget.hidden=true}/>}
@@ -2113,6 +2115,7 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
                   <strong>{ur?club.taglineUr:club.tagline}</strong>
                   <p>{ur?page.introUr||club.descriptionUr:page.intro||club.description}</p>
                   <div className="hm-actions">
+                    {S.config.flags.player_portal===true&&<button onClick={()=>location.assign('player.html')}>{ur?'کھلاڑی لاگ ان':'Player login'}</button>}
                     {state.websiteSettings.pageToggles.live_score!==false&&<button onClick={()=>navigate('#/live-score')}><CricketIcon name="live" size={18}/>{I18N[lang].liveMatchCenterBtn}</button>}
                     {state.websiteSettings.pageToggles.roster!==false&&<button onClick={()=>navigate('#/team')}><Icon name="players" size={17}/>{I18N[lang].playingXIBtn}</button>}
                   </div>
@@ -2168,7 +2171,12 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
           )}
 
           <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-8">
-            {hs.club_stats && (
+            {ordered(page.blockOrder).map(key=> <React.Fragment key={key}>{({
+             matchdesk:()=>page.matchdesk!=='off'&&<MatchDesk page={page} match={liveMatch||(hs.upcoming_recent&&upcomingMatches[0])} allowLive={state.websiteSettings.pageToggles.live_score!==false} ur={ur}/>,
+             formbook:()=>page.formbook!=='off'&&<FormBook state={state} ur={ur}/>,
+             spotlight:()=>page.spotlight!=='off'&&state.websiteSettings.pageToggles.roster!==false&&<Spotlight page={page} players={state.players} ur={ur}/>,
+             awards:()=>page.awards!=='off'&&<Awards page={page} ur={ur}/>,
+             club_stats:()=>hs.club_stats && (
               <section className="hm-numbers grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                 {[
                   { label: I18N[lang].registeredSquad, value: `${state.players.length} ${I18N[lang].playersUnit}`, icon: <Icon name="players" size={22} /> },
@@ -2183,9 +2191,8 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
                   </div>
                 ))}
               </section>
-            )}
-
-            {hs.upcoming_recent && (
+            ),
+             upcoming_recent:()=>hs.upcoming_recent && (
               <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div className="p-5 rounded-3xl bg-[var(--hm-card)] border border-[var(--hm-border)] space-y-3">
                   <div className="flex items-center justify-between">
@@ -2243,9 +2250,8 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
                   ))}
                 </div>
               </section>
-            )}
-
-            {hs.top_performers && (
+            ),
+             top_performers:()=>hs.top_performers && (
               <section className="space-y-4">
                 <div className="flex items-center justify-between">
                   <h2 className="text-lg sm:text-xl font-black inline-flex items-center gap-2">
@@ -2303,9 +2309,8 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
                   </div>
                 </div>
               </section>
-            )}
-
-            {hs.latest_news && (
+            ),
+             latest_news:()=>hs.latest_news && (
               <section className="space-y-3">
                 <div className="flex items-center justify-between">
                   <h2 className="text-lg sm:text-xl font-black inline-flex items-center gap-2">
@@ -2333,9 +2338,8 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
                   ))}
                 </div>
               </section>
-            )}
-
-            {hs.sponsors_strip && (
+            ),
+             sponsors_strip:()=>hs.sponsors_strip && (
               <section className="p-5 rounded-3xl bg-[var(--hm-card)] border border-[var(--hm-border)] space-y-3">
                 <div className="flex items-center justify-between">
                   <h2 className="font-black text-sm uppercase tracking-wider text-[var(--hm-text-accent)] inline-flex items-center gap-2">
@@ -2356,9 +2360,8 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
                   ))}
                 </div>
               </section>
-            )}
-
-            {hs.join_cta && (
+            ),
+             join_cta:()=>hs.join_cta && (
               <section className="p-6 sm:p-8 rounded-3xl stadium-grid pitch-stripes text-white border border-amber-400/35 flex flex-col md:flex-row items-center justify-between gap-5">
                 <div className="space-y-1.5 text-center md:text-left">
                   <h2 className="text-xl sm:text-2xl font-black text-amber-300">{I18N[lang].joinCtaTitle}</h2>
@@ -2369,7 +2372,7 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
                   <Icon name="next" size={15} />
                 </button>
               </section>
-            )}
+            )})[key]()}</React.Fragment>)}
           </div>
         </div>
       );
@@ -3316,6 +3319,7 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
     }
 
     function GalleryView({ state, lang }) {
+      const [album,selectAlbum]=useState('');
       const [activeImg, setActiveImg] = useState(null);
       return (
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-5">
@@ -3323,10 +3327,11 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
             <Icon name="gallery" size={24} className="text-[var(--hm-text-accent)]" />
             <span>{I18N[lang].galleryTitle}</span>
           </h1>
+          <div className="hm-tabs">{['',...new Set(state.gallery.map(g=>g.category).filter(Boolean))].map(c=><button key={c} aria-pressed={album===c} onClick={()=>selectAlbum(c)}>{c||'All albums'}</button>)}</div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {state.gallery.map((g) => (
+            {state.gallery.filter(g=>!album||g.category===album).map((g) => (
               <button key={g.id} type="button" onClick={() => setActiveImg(g)} className="rounded-3xl overflow-hidden bg-[var(--hm-card)] border border-[var(--hm-border)] text-left shadow-sm group">
-                <img src={g.imageUrl} alt={g.title} className="w-full h-52 object-cover group-hover:scale-105 transition duration-300" />
+                <img loading="lazy" src={g.imageUrl} alt={g.title} className="w-full h-52 object-cover group-hover:scale-105 transition duration-300" />
                 <div className="p-4">
                   <div className="text-[10px] font-black uppercase text-[var(--hm-text-accent)]">{g.category} • {g.date}</div>
                   <div className="font-black text-sm mt-0.5">{g.title}</div>

@@ -1,3 +1,4 @@
+import {editor} from "./home-order.js";
 import { upload, S, e, lang, db, api, toast, local } from "./core.js";
 const fields = {
   about: ["About the club","کلب کا تعارف"],
@@ -38,7 +39,7 @@ export function editClub(node) {
     ["Midnight","#182237","#e2ecff"],["Violet","#462078","#edbaff"],
     ["Ocean","#09475b","#66f5df"],["Graphite","#27272a","#ff995e"]
   ];
-  const switches={hero:"Main banner",motion:"Logo animation",spot:"Match spotlight",club_stats:"Squad statistics",upcoming_recent:"Fixtures & results",top_performers:"Top players",latest_news:"News",sponsors_strip:"Sponsors",join_cta:"Join the club"};
+  const switches={ticker:"News ticker",matchdesk:"Match centre",formbook:"Head-to-head & rankings",spotlight:"Player of the month",awards:"Trophy cabinet",hero:"Main banner",motion:"Logo animation",spot:"Match spotlight",club_stats:"Squad statistics",upcoming_recent:"Fixtures & results",top_performers:"Top players",latest_news:"News",sponsors_strip:"Sponsors",join_cta:"Join the club"};
   const imageControl=(key,label,value)=>`<section class="admin-card"><h3>${label}</h3>
     <img id="${key}-view" style="max-width:100%;height:104px;object-fit:contain" alt="" ${value&&/^https?:/.test(value)?'src="'+e(value)+'"':'hidden'}>
     ${textField(key,label+' URL',value)}
@@ -70,7 +71,15 @@ export function editClub(node) {
     <label class="field">Default theme<select name="mode"><option>light</option><option ${pages.mode==="dark"?"selected":""}>dark</option></select></label>
     <label class="field">Main colour<input type="color" name="primary" value="${e(pages.primary||'#2c1208')}"></label>
     <label class="field">Button colour<input type="color" name="gold" value="${e(pages.gold||'#eab308')}"></label></div>
-    <h3>Homepage sections</h3><div class="form-grid">${Object.entries(switches).map(([key,label])=>`<label class="field">${label}<select name="${key}"><option value="on">On</option><option value="off" ${pages[key]==='off'?'selected':''}>Off</option></select></label>`).join('')}</div>
+    <h2>Homepage builder</h2><p>Drag sections or use the arrows. The announcement and main banner stay at the top.</p>
+    <input type="hidden" name="blockOrder"><div id="blocklist"></div>
+    <div class="form-grid">
+    ${textField('stream','YouTube or Facebook live URL',pages.stream)}
+    ${textField('tickerText','Breaking news · one headline per line',pages.tickerText,true)}
+    <label class="field">Player of the month<select name="star"><option value="">Hidden</option>${S.players.filter(p=>p.published&&p.status!=='removed').map(p=>`<option value="${e(p.id)}" ${pages.star===p.id?'selected':''}>${e(p.name)}</option>`).join('')}</select></label>
+    ${textField('starText','Award month and performance',pages.starText)}
+    ${textField('cups','Trophy cabinet · one per line, Year | Tournament | Award',pages.cups,true)}
+    </div><h3>Homepage sections</h3><div class="form-grid">${Object.entries(switches).map(([key,label])=>`<label class="field">${label}<select name="${key}"><option value="on">On</option><option value="off" ${pages[key]==='off'?'selected':''}>Off</option></select></label>`).join('')}</div>
     <h2>Club page</h2><p>One entry per line. News uses Title | Story. Sponsors use Name | Tier. Tournaments use Title | Format | Venue | Status | Description | Team,Played,Won,Lost,NRR,Points. Add another team after each |.</p><p>Leave a section blank to hide it. For a poll, write the question on the first line and one choice per line below.</p>
     <div class="form-grid">${Object.entries(fields).map(([key,[label]])=>textField(key,label,pages[key],true)+textField(key+'_ur',label+' (Urdu)',pages[key+'_ur'],true)).join('')}</div>
     <button type="submit" class="btn">Publish design, club page and toss</button></form>
@@ -79,6 +88,7 @@ export function editClub(node) {
     <input name="amount" type="number" min="1" required placeholder="PKR"><input name="details" required placeholder="Description"><button class="btn">Record</button></form>
     <div id="inbox"></div></section>`;
   const form=node.querySelector("form");
+  editor(form,pages.blockOrder);
   const control=k=>form.elements.namedItem(k);
   const sample=()=>{const bg=control('primary').value,fg=control('gold').value;
     Object.assign(form.querySelector('#sample').style,{background:bg,color:fg});
@@ -98,6 +108,7 @@ export function editClub(node) {
   form.onsubmit=async event=>{
     event.preventDefault();
     const {logo,toss,tossUr,...clubPages}=Object.fromEntries(new FormData(form));
+    if(clubPages.stream&&!/^https:\/\/(?:[a-z0-9-]+\.)*(?:youtube\.com|youtu\.be|facebook\.com|fb\.watch)\//i.test(clubPages.stream))return toast('Use an HTTPS YouTube or Facebook video link.',true);
     if(clubPages.noticeStart&&clubPages.noticeEnd&&clubPages.noticeEnd<=clubPages.noticeStart)return toast("End must be after start.",true);
     const config={...S.config,logo_url:logo.trim(),clubPages:{...pages,...clubPages},lineup:{...S.config.lineup,toss,tossUr}};
     form.querySelector("[type=submit]").disabled=true;

@@ -13,8 +13,8 @@ test('all page entry points use neutral first paint instead of the bundled logo'
       continue;
     }
     if(page==='player.html'){
-      assert.match(html,/location\.replace\(["']admin\.html["']\)/,page);
-      continue;
+      assert.ok(html.includes('assets/js/player.js'));
+      assert.ok(fs.readFileSync('assets/js/player.js','utf8').includes('S.config.flags.player_portal!==true'));
     }
     assert.doesNotMatch(html, /<img\b[^>]*\bsrc\s*=\s*["'][^"']*assets\/images\/team-logo\.png["']/i, page);
     assert.ok(html.includes('brand-loading-ring'),page);

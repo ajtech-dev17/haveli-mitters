@@ -1,6 +1,7 @@
+import {desk} from "./desk.js";
 import {editClub} from "./club.js";
 import { mountScoring } from "./scoring.js";
-import { appearancePanel } from "./admin-v3.js";
+import { appearancePanel, playerAccessPanel } from "./admin-v3.js";
 import {
   S,
   $,
@@ -35,6 +36,7 @@ let tab = "overview",
   geoLast = 0;
 const sections = [
   ["overview", "Dashboard"],
+  ["desk","Availability, history & bin"],
   ["club", "Design, club & toss"],
   ["players", "Players"],
   ["matches", "Matches"],
@@ -185,6 +187,7 @@ function render() {
   stopExtra = null;
   $("#admin-title").textContent = t(sections.find((s) => s[0] === tab)[1]);
   if (tab === "overview") overview();
+  else if (tab === "desk") desk($("#content"),reload);
   else if (["players", "matches", "moments", "media"].includes(tab))
     collection();
   else if (tab === "club") editClub($("#content"));
@@ -261,7 +264,7 @@ function collection() {
       let summary=document.getElementById("xi-summary");
       if(!summary){summary=document.createElement("p");summary.id="xi-summary";summary.className="note";$("#records").before(summary)}
       const n=items.filter(x=>x.published&&x.status==="active"&&x.inSquad).length;
-      summary.textContent=items.some(x=>!("in_squad" in x))?"Squad field unavailable. Run sql/squad-toggle.sql in Supabase, then reload.":("Playing XI · "+n+"/11 active published players selected. "+(n>11?"Uncheck "+(n-11)+" to choose the exact XI.":n<11?"Select "+(11-n)+" more.":"Lineup complete."));
+      summary.textContent=items.some(x=>!("in_squad" in x))?"Squad field unavailable. Run sql/HM-Upgrade.sql in Supabase, then reload.":("Playing XI · "+n+"/11 active published players selected. "+(n>11?"Uncheck "+(n-11)+" to choose the exact XI.":n<11?"Select "+(11-n)+" more.":"Lineup complete."));
     }
     $("#records").innerHTML = list.length
       ? `<div class="table-wrap"><table><thead><tr><th>${t("Name")}</th><th>${t("Status")}</th>${table === "players" ? `<th>${t("In Squad")}</th>` : ""}<th>${t("Date")}</th><th>${t("Edit")}</th></tr></thead><tbody>${list.map((x) => `<tr><td><strong>${e(local(x, table === "players" ? "name" : table === "matches" ? "opponent" : "title"))}</strong><br><small>${e(table === "players" ? "#" + x.jersey + " · " + t(x.role) : table === "matches" ? x.season + " · " + t(x.status) : t(x.kind) + " · " + t(x.category))}</small></td><td><span class="badge">${t(x.published ? "Published" : "Draft")}</span></td>${table === "players" ? `<td><label><input type="checkbox" data-squad-toggle="${x.id}" ${x.inSquad !== false ? "checked" : ""}> <span class="sr-only">${t("In Squad")}</span></label></td>` : ""}<td>${date(x.starts_at || x.created_at, true)}</td><td><button class="text-btn" data-edit="${x.id}">${t("Edit")} →</button></td></tr>`).join("")}</tbody></table></div>`
@@ -294,7 +297,7 @@ function collection() {
             draw();
           } catch (err) {
             input.checked = !next;
-            toast(/in_squad/i.test(err.message)?"Run sql/squad-toggle.sql in Supabase SQL Editor, then reload Players.":err.message, true);
+            toast(/in_squad/i.test(err.message)?"Run sql/HM-Upgrade.sql in Supabase SQL Editor, then reload Players.":err.message, true);
           } finally {
             input.disabled = false;
           }
@@ -559,6 +562,7 @@ const configGroups = [
   ],
 ];
 const features = [
+  ["player_portal","Player login & availability"],
   ["club","Club"],
   ...sections
     .filter((x) => ["players", "matches"].includes(x[0]))
@@ -796,7 +800,12 @@ async function access() {
   members = await api(db().rpc("hm_members"));
   if (tab !== "access") return;
   $("#content").innerHTML =
-    `<section class="admin-card"><h3>${t("Admin access")}</h3><p class="note">${t("Single-admin mode is active. Only the configured authorized admin can create, publish, and score matches. Player invitations and second-admin grants are disabled.")}</p><div class="table-wrap"><table><thead><tr><th>${t("Display name")}</th><th>${t("Email")}</th><th>${t("Role")}</th></tr></thead><tbody>${members.map((m) => `<tr><td>${e(m.display_name || "—")}</td><td class="ltr">${e(m.email)}</td><td>${t(m.role === "owner" ? "Owner" : "Admin")}</td></tr>`).join("")}</tbody></table></div></section>`;
+    `<section class="admin-card"><h3>${t("Admin access")}</h3><p class="note">${t("Player links do not grant admin access. Enable player login in Site controls to manage invitations.")}</p><div class="table-wrap"><table><thead><tr><th>${t("Display name")}</th><th>${t("Email")}</th><th>${t("Role")}</th></tr></thead><tbody>${members.map((m) => `<tr><td>${e(m.display_name || "—")}</td><td class="ltr">${e(m.email)}</td><td>${t(m.role === "owner" ? "Owner" : "Admin")}</td></tr>`).join("")}</tbody></table></div></section>`;
+  if(S.config.flags.player_portal===true){
+    const panel=document.createElement('section');
+    panel.className='admin-card';$("#content").append(panel);
+    await playerAccessPanel(panel);
+  }
 }
 function account() {
   $("#content").innerHTML =

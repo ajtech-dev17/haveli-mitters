@@ -1,3 +1,4 @@
+import {availability} from "./desk.js";
 import {
   S,
   $,
@@ -152,7 +153,7 @@ async function enter() {
   );
   if (!link) {
     frame(
-      `<h3>${t("Admin access only")}</h3><p class="note">${t("This account is not linked to a player profile. Live match setup and scoring are available only to the single authorized admin account.")}</p><p class="ltr">${e(user.email)}</p><div class="row"><a class="btn" href="admin.html">${t("Open Captain’s Desk")}</a><button class="btn secondary" id="logout">${t("Sign out")}</button></div>`,
+      `<h3>${t("Player account required")}</h3><p class="note">${t("This account is not linked to a player profile. Live match setup and scoring are available only to the single authorized admin account.")}</p><p class="ltr">${e(user.email)}</p><div class="row"><a class="btn" href="admin.html">${t("Open Captain’s Desk")}</a><button class="btn secondary" id="logout">${t("Sign out")}</button></div>`,
     );
     $("#logout").onclick = signout;
     return;
@@ -182,6 +183,7 @@ function render(p) {
   main.innerHTML =
     head("My profile", local(p, "name")) +
     `<section class="wrap section"><div class="panel own-profile"><div class="profile-portrait">${p._photo || p.photo_url ? `<img src="${e(p._photo || url(p.photo_url))}" alt="${e(p.name)}">` : `<span>#${p.jersey}</span>`}</div><div><span class="badge">#${p.jersey} · ${t(p.role)}</span><h2>${e(p.name)}</h2><p class="note">${e(local(p, "batting_style"))} · ${e(local(p, "bowling_style"))}</p><p class="note">${t("Your access includes your own private statistics.")}</p></div><button id="logout" class="btn secondary">${t("Sign out")}</button></div><div class="toolbar"><label>${t("Season")}<select id="my-season"><option value="">${t("Career")}</option>${years.map((y) => `<option>${e(y)}</option>`).join("")}</select></label></div><div id="my-stats"></div><section class="panel account-panel"><h2>${t("My account")}</h2><form id="my-account"><div class="form-grid">${field("name", "Display name", "text", false)}${field("email", "Email", "email")}${field("password", "New password", "password", false)}</div><p class="note">${t("Leave the password blank to keep it. Email changes require confirmation.")}</p><button class="btn">${t("Update account")}</button></form></section></section>`;
+  availability(main,p);
   $("#logout").onclick = signout;
   $("#my-account input[name=name]").value =
     S.user.user_metadata?.display_name || "";
@@ -268,7 +270,7 @@ function render(p) {
 }
 await settings();
 shell();
-if (!flag("player") || S.config.flags.maintenance)
+if (S.config.flags.player_portal!==true || S.config.flags.maintenance)
   main.innerHTML = head("Player login", "Page unavailable");
 else if (!db()) auth();
 else {
@@ -300,7 +302,7 @@ else {
         if (m.open) m.close();
         main.innerHTML = head("My profile", "Please wait…");
         await settings();
-        if (!flag("player") || S.config.flags.maintenance)
+        if (S.config.flags.player_portal!==true || S.config.flags.maintenance)
           main.innerHTML = head("Player login", "Page unavailable");
         else await enter();
       }

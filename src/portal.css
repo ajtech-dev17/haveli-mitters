@@ -42,3 +42,23 @@ html[data-motion=off] .hm-motion{animation:none}
 .hm-notice strong{background:#161414;color:white;padding:4px 10px;border-radius:6px;text-transform:uppercase;font-size:11px;flex:none}
 .hm-notice span{white-space:pre-line;overflow-wrap:anywhere;min-width:0}
 .hm-notice+.hm-hero{margin-top:0!important}
+.hm-wire{display:flex;align-items:center;background:var(--hm-primary-deep);color:white;font-size:14px;margin:0!important}
+.hm-wire b,.hm-wire button{padding:12px 16px;font-size:12px;color:var(--hm-secondary)}
+.hm-wire>div{flex:1;overflow:hidden;direction:ltr}
+.hm-wire span{display:inline-block;white-space:pre;padding-left:65%;animation:hmScroll linear infinite}
+@keyframes hmScroll{to{transform:translateX(-100%)}}
+@media(prefers-reduced-motion:reduce){.hm-wire span{animation:none;padding:0;white-space:normal}.hm-wire button{display:none}}
+.hm-wire+.hm-hero{margin:0!important}
+.hm-analysis,.hm-rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px}
+.hm-extra{padding:clamp(16px,3vw,30px);border:1px solid var(--hm-border);background:var(--hm-card);border-radius:22px}
+.hm-extra h2{font-weight:900;font-size:clamp(18px,2vw,25px);letter-spacing:-.025em}
+.hm-extra small{color:var(--hm-text-accent);font-weight:800}
+.hm-extra select{width:100%;padding:10px;border-radius:10px;margin-top:14px;background:var(--hm-surface)}
+.hm-rows{grid-template-columns:repeat(auto-fit,minmax(90px,1fr));margin:16px 0;gap:10px}
+.hm-rows>div{display:grid;gap:3px;background:var(--hm-surface);padding:13px;border-radius:14px}
+.hm-tabs,.hm-desk,.hm-rank{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hm-desk,.hm-rank{justify-content:space-between}
+.hm-rank{border-top:1px solid var(--hm-border);padding:10px 0;font-size:14px}
+.hm-tabs{margin:14px 0}
+.hm-tabs button,.hm-desk button,.hm-desk a{padding:10px 14px;border-radius:10px;background:var(--hm-surface);font-size:13px;font-weight:800}
+.hm-tabs [aria-pressed=true],.hm-desk a{background:var(--hm-secondary);color:#111}

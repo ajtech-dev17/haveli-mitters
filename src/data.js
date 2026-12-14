@@ -31,7 +31,7 @@ function fixture(m,rows){
     legalBalls:r.bowling_balls,overs:overs(r.bowling_balls),runs:r.conceded}));
   const date=new Date(m.starts_at);
   const zone={timeZone:S.config.timezone||'Asia/Karachi'};
-  return {id:m.id,title:S.config.brand_name+' vs '+m.opponent,opponentName:m.opponent,
+  return {id:m.id,startsAt:m.starts_at,outcome:m.result,completed:m.status==='completed',title:S.config.brand_name+' vs '+m.opponent,opponentName:m.opponent,
     opponentShort:m.opponent.slice(0,4),venue:m.venue,date:date.toLocaleDateString('en-CA',zone),
     time:date.toLocaleTimeString('en-PK',{...zone,hour:'2-digit',minute:'2-digit'}),
     format:m.format||'CUSTOM',maxOvers:m.overs||20,clubInnings,opponentInnings,
