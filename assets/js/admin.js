@@ -164,7 +164,7 @@ export async function start(list) {
        <nav class="admin-nav">${sections.map(([key,label])=>`<button data-tab="${key}" class="${key===tab?'active':''}">${t(label)}</button>`).join('')}</nav>
        <div class="admin-bottom">
         <a class="btn secondary" href="index.html" target="_blank" rel="noopener">${t("Open public site")} ↗</a>
-        <button id="dev-card"><small>DEVELOPED BY</small><strong>${e(DEVELOPER.brand)} ↗</strong><span>Developer card</span></button>
+        <button id="dev-card"><small>DEVELOPED BY</small><strong>${e(DEVELOPER.brand)}</strong><span>Developer card</span></button>
        </div>
       </aside>
       <div class="admin-body"><header class="admin-top">

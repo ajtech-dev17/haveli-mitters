@@ -1,6 +1,6 @@
 import {ordered} from '../assets/js/home-order.js';
 import {Ticker,MatchDesk,FormBook,Spotlight,Awards} from './extras.jsx';
-import {S,DEVELOPER} from '../assets/js/core.js';
+import {S,DEVELOPER,developer} from '../assets/js/core.js';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import {loadPortal, watchPortal, submitEntry} from './data.js';
@@ -3579,7 +3579,7 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
           <div className="p-6 rounded-3xl bg-[var(--hm-card)] border border-[var(--hm-border)] space-y-3 text-sm leading-relaxed">
             <p>{lang === 'ur' ? state.clubSettings.descriptionUr : state.clubSettings.description}</p>
             <div className="pt-3 border-t border-[var(--hm-border)] text-xs text-[var(--hm-muted)]">
-              Official Digital Platform engineered &amp; maintained by <strong>{DEVELOPER_OWNER.name}</strong> ({DEVELOPER_OWNER.brand} • <a href={DEVELOPER_OWNER.websiteHref} target="_blank" rel="noreferrer" className="underline font-bold">{DEVELOPER_OWNER.website}</a>).
+              Official Digital Platform engineered &amp; maintained by <strong>{DEVELOPER_OWNER.name}</strong> ({DEVELOPER_OWNER.brand} • <button type="button" onClick={developer} className="underline font-bold">Developer card</button>).
             </div>
           </div>
         </div>
@@ -3792,9 +3792,9 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
                 <a href="social.html">Social</a><a href="location.html">Location</a><span className="opacity-40">|</span>
                 <span>
                   {I18N[lang].developedBy}{' '}
-                  <a href={DEVELOPER.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-white/25 bg-white/10 hover:bg-white/20 text-amber-300 font-black">
-                    {DEVELOPER.brand} · Developer card ↗
-                  </a>
+                  <button type="button" onClick={developer} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-white/25 bg-white/10 hover:bg-white/20 text-amber-300 font-black">
+                    {DEVELOPER.brand} · Developer card
+                  </button>
                 </span>
               </div>
             </div>

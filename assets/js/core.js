@@ -287,17 +287,17 @@ export const DEVELOPER = Object.freeze({
   url: "https://ranaasad-dev.github.io/ajtech-connect/",
 });
 export function developer() {
-  const d = dialog(
-    DEVELOPER.brand,
-    `<p class="note">${t("Website development & ongoing support")}</p><div class="developer-embed"><iframe title="AJTech.dev developer card" src="${DEVELOPER.url}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div><p class="note">${t("If the card does not load, open it directly.")}</p><a class="btn" href="${DEVELOPER.url}" target="_blank" rel="noopener noreferrer">${t("Open developer card")} ↗</a>`,
-  );
-  d.addEventListener(
-    "close",
-    () => {
-      d.querySelector("iframe")?.remove();
-    },
-    { once: true },
-  );
+  if(document.querySelector('.hm-contact[open]'))return;
+  const d=document.createElement('dialog');
+  d.className='hm-contact';
+  d.setAttribute('aria-label',DEVELOPER.brand);
+  d.innerHTML=`<header><strong>${e(DEVELOPER.brand)}</strong><button type="button" aria-label="Close">×</button></header>
+    <iframe title="AJTech.dev developer card" sandbox="allow-scripts allow-same-origin allow-forms" referrerpolicy="no-referrer" src="${DEVELOPER.url}"></iframe>`;
+  d.querySelector('button').onclick=()=>d.close();
+  d.onclick=event=>{if(event.target===d)d.close()};
+  d.onclose=()=>d.remove();
+  document.body.append(d);
+  d.showModal();
 }
 let toastTimer;
 export function toast(message, error = false) {

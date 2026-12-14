@@ -104,3 +104,24 @@ body.hm-desk{--line:color-mix(in srgb,var(--text) 13%,transparent);--body-font:v
 .hm-desk .editor-form{min-height:0}
 .hm-desk .editor-form .form-actions{flex:none}
 @media(max-height:520px){.hm-desk .dialog-head{padding:6px 12px}.hm-desk .admin-top{padding:5px 12px}.hm-desk .admin-top.has-buttons .desk-title{display:none}.hm-desk .admin-top.has-buttons .desk-tools{grid-column:1/-1;justify-content:flex-end}.hm-desk #primary-actions{flex-wrap:nowrap;overflow:auto;justify-content:start}.hm-desk #primary-actions button{white-space:nowrap}}
+/* Keep branding and support in view. Only the middle panel scrolls. */
+.hm-desk .admin-sidebar{position:sticky;top:0;align-self:start;overflow:hidden;height:100dvh;max-height:100dvh;gap:12px;padding:14px 12px}
+.hm-desk .admin-sidebar .brand,.hm-desk .admin-bottom{flex:none;margin:0;padding:5px 6px}
+.hm-desk .admin-sidebar .brand{border-bottom:1px solid var(--line);padding-bottom:14px}
+.hm-desk .admin-sidebar .admin-nav{display:flex;flex-direction:column;flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--muted) 55%,transparent) transparent;overscroll-behavior:contain}
+.hm-desk .admin-sidebar .admin-nav button{flex:none;width:100%}
+.hm-desk .admin-bottom{border-top:1px solid var(--line);padding-top:10px}
+.hm-desk #dev-card{padding:10px 12px}
+#desk-results button[aria-selected=true]{background:var(--panel2);box-shadow:inset 3px 0 var(--gold)}
+#desk-results mark{color:var(--gold);background:transparent;font-weight:900}
+#query-info{font-size:.79em;color:var(--muted);margin:10px 0}
+#query-group{width:100%;margin-top:8px}
+@media(max-width:1000px){.hm-desk .admin-sidebar{position:fixed;inset-block:0}}
+@media(max-height:550px){
+.hm-desk .admin-sidebar{gap:4px;padding-block:6px}
+.hm-desk .admin-sidebar .brand img{width:32px;height:32px}
+.hm-desk .admin-sidebar .brand{padding:4px}
+.hm-desk .admin-bottom{padding:4px;grid-template-columns:1fr 1fr}
+.hm-desk .admin-bottom .btn,.hm-desk #dev-card{padding:4px;font-size:11px;text-align:center}
+.hm-desk #dev-card small,.hm-desk #dev-card span{display:none}
+}

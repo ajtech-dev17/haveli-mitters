@@ -62,3 +62,9 @@ html[data-motion=off] .hm-motion{animation:none}
 .hm-tabs{margin:14px 0}
 .hm-tabs button,.hm-desk button,.hm-desk a{padding:10px 14px;border-radius:10px;background:var(--hm-surface);font-size:13px;font-weight:800}
 .hm-tabs [aria-pressed=true],.hm-desk a{background:var(--hm-secondary);color:#111}
+dialog.hm-contact{background:#101727;color:#f8fafc;position:fixed;inset:0;margin:auto;padding:0;max-width:94vw;width:490px;max-height:92dvh;overflow:hidden;border:1px solid #ffffff25;border-radius:20px;box-shadow:0 24px 85px #0007}
+dialog.hm-contact::backdrop{background:#050a16ad;backdrop-filter:blur(5px)}
+.hm-contact header{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;font:700 16px system-ui}
+.hm-contact button{border-radius:50%;background:#ffffff19;color:white;font-size:24px;width:38px;height:38px;cursor:pointer;border:0}
+.hm-contact iframe{display:block;width:100%;height:min(730px,calc(92dvh - 62px));border:0}
+body:has(.hm-contact[open]){overflow:hidden}

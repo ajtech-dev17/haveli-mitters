@@ -71,14 +71,15 @@ export function mountWorkspace(sections){
  $('#drawer').onclick=()=>drawer(!host.classList.contains('nav-open'));
  $('#shade').onclick=()=>drawer(false);
  nav.addEventListener('click',ev=>{if(ev.target.closest('button,a'))drawer(false)});
- $('#dev-card').onclick=()=>{drawer(false);developer()};
+ $('#dev-card').onclick=()=>{developer()};
  const jump=key=>tabs.find(b=>b.dataset.tab===key)?.click();
  content.addEventListener('click',ev=>{const jumpTo=ev.target.closest('[data-jump]');if(jumpTo)jump(jumpTo.dataset.jump)});
  const find=()=>{
    if(!host.isConnected||document.querySelector('dialog[open]'))return;
-   open('Search dashboard','<input id="desk-query" type="search" placeholder="Pages, players, jersey, matches, media, settings…" aria-label="Search dashboard"><div id="desk-results"></div>');
+   open('Search dashboard','<input id="desk-query" type="search" placeholder="Pages, players, jersey, matches, media, settings…" aria-label="Search dashboard"><select id="query-group" aria-label="Filter results"><option value="">All results</option><option value="players">Players</option><option value="matches">Matches</option><option value="media">Media & gallery</option><option value="pages">Pages & controls</option></select><div id="query-info" aria-live="polite"></div><div id="desk-results" role="listbox"></div>');
    const input=$('#desk-query'),results=$('#desk-results');
    const rows=sections.map(([key,title])=>[t(title),'Page',()=>jump(key),title]);
+   rows.push(['AJTech.dev · Developer card','Shortcut',developer],['Dashboard themes & fonts','Shortcut',()=>$('#personal').click()]);
    for(const [key,name] of [['club','Logo · banner · colour themes · announcement · toss · homepage builder · sponsors'],['controls','Site settings · privacy · language · login'],['desk','Recycle bin · activity · restore · availability'],['appearance','Public fonts · appearance'],['access','Invitations · team access'],['overview','Export backup']])rows.push([name,'Shortcut',()=>jump(key)]);
    for(const el of content.querySelectorAll('h2,h3,summary,label.field,label.toggle-row')){
      const label=(el.querySelector('span,strong')?.textContent||el.firstChild?.textContent||'').trim();
@@ -97,17 +98,52 @@ export function mountWorkspace(sections){
        jump(dest);const filter=$('#admin-search');if(!filter||!tabs.some(b=>b.dataset.tab===dest&&b.classList.contains('active')))return;
        filter.value=label;filter.dispatchEvent(new Event('input'));
        [...content.querySelectorAll('[data-edit]')].find(b=>b.dataset.edit===r.id)?.click();
-     },[r.name_ur,r.venue,r.opponent_ur,r.title_ur,r.category].join(' ')]);
+     },[r.name_ur,r.venue,r.opponent_ur,r.title_ur,r.category,r.role,r.season,r.published?"published":"draft"].join(' ')]);
    }
-   input.oninput=()=>{
-     const query=input.value.trim().toLowerCase();results.replaceChildren();
-     for(const [label,group,run,extra] of rows.filter(([a,b,,c])=>(a+' '+b+' '+(c||'')).toLowerCase().includes(query)).slice(0,45)){
-       const btn=document.createElement('button');btn.innerHTML=`<span>${e(label)}</span><small>${e(group)}</small>`;
+   const group=$('#query-group'),info=$('#query-info');
+   const norm=v=>String(v||'').normalize('NFKC').toLowerCase().replace(/[۰-۹٠-٩]/g,c=>c.charCodeAt(0)%16).trim();
+   let active=-1;
+   input.setAttribute('role','combobox');input.setAttribute('aria-expanded','true');input.setAttribute('aria-controls','desk-results');
+   function select(i,scroll=true){
+     const items=results.children;
+     if(!items.length)return;
+     items[active]?.setAttribute('aria-selected','false');
+     active=(i+items.length)%items.length;
+     const item=items[active];item.setAttribute('aria-selected','true');
+     input.setAttribute('aria-activedescendant',item.id);
+     if(scroll)item.scrollIntoView({block:'nearest'});
+   }
+   group.onchange=input.oninput=()=>{
+     const q=norm(input.value),words=q.split(/\s+/);
+     results.replaceChildren();active=-1;input.removeAttribute('aria-activedescendant');
+     const matches=[];
+     for(const row of rows){
+       const [label,type,,extra]=row;
+       const category=type==='moments'?'media':['players','matches','media'].includes(type)?type:'pages';
+       if(group.value&&category!==group.value)continue;
+       const title=norm(label),hay=title+' '+norm(extra)+' '+norm(type);
+       if(!words.every(w=>/^#\d+$/.test(w)?title.endsWith(' '+w):hay.includes(w)))continue;
+       const rank=!q?0:title===q?5:title.endsWith(' #'+q)?4:title.startsWith(q)?3:title.includes(q)?2:1;
+       matches.push({row,rank});
+     }
+     matches.sort((a,b)=>b.rank-a.rank);
+     const cap=80;
+     info.textContent=matches.length?(matches.length>cap?'First 80 of ':'')+matches.length+' results · ↑ ↓ Select · Enter Open':'No results. Try another name or jersey number.';
+     for(const {row:[label,type,run]} of matches.slice(0,cap)){
+       const btn=document.createElement('button');btn.id='hit-'+results.children.length;btn.setAttribute('role','option');
+       const index=norm(label).indexOf(q);
+       const text=q&&index>=0?e(label.slice(0,index))+'<mark>'+e(label.slice(index,index+q.length))+'</mark>'+e(label.slice(index+q.length)):e(label);
+       btn.innerHTML=`<span>${text}</span><small>${e(type)}</small>`;
        btn.onclick=()=>{popup.close();run()};results.append(btn);
      }
-     if(!results.children.length)results.textContent='No matches';
+     results.scrollTop=0;select(0,false);
    };
-   input.onkeydown=event=>{if(event.key==='Enter'){event.preventDefault();results.querySelector('button')?.click()}};
+   input.onkeydown=ev=>{
+     if(ev.isComposing)return;
+     if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){ev.preventDefault();select(active+(ev.key==='ArrowDown'?1:-1))}
+     if(ev.key==='Enter'){ev.preventDefault();results.children[active]?.click()}
+     if(ev.key==='Escape'){ev.preventDefault();popup.close()}
+   };
    input.oninput();input.focus();
  };
  $('#finder').onclick=find;
