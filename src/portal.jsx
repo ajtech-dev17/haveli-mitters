@@ -3828,7 +3828,7 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
             }))
           }}
         >
-          <main className="flex-1">{pageContent}{collection && state[collection].length===0 && <p className="p-8 text-center">{lang==="ur"?"ابھی کوئی اندراج نہیں":"No published entries yet."}</p>}</main>
+          <main className="flex-1">{route && route!=='#/' && !/^#\/(player|match|tournament|news)\//.test(route) && !['#/roster','#/team/players'].includes(route) && <div className="max-w-7xl mx-auto px-4 pt-3"><button className="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-current text-sm font-bold hover:underline" onClick={()=>navigate('#/')}>{lang==='ur'?'ہوم پر واپس →':'← Back to Home'}</button></div>}{pageContent}{collection && state[collection].length===0 && <p className="p-8 text-center">{lang==="ur"?"ابھی کوئی اندراج نہیں":"No published entries yet."}</p>}</main>
 
           <div onClick={ev=>{if(ev.target.closest('#developer'))developer()}} dangerouslySetInnerHTML={{__html:clubFooter(lang)}}/>
 

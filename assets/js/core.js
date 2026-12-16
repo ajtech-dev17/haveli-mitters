@@ -236,6 +236,7 @@ export function shell() {
       .join(
         "",
       )}</nav><div class="actions">${themeButtons()}<button class="icon-btn menu-btn" id="menu" aria-label="${t("Toggle menu")}" aria-controls="navigation" aria-expanded="false">☰</button></div></div></header>`;
+  if(page!=='home')$("#header").insertAdjacentHTML('beforeend',`<div class="wrap" style="padding-block:10px"><a class="btn secondary" href="index.html${page==='player'?'#/team':'#/'}">← ${page==='player'?(lang()==='ur'?'ٹیم':'Back to Playing XI'):(lang()==='ur'?'ہوم':'Back to Home')}</a></div>`);
   $("#footer").innerHTML =
     clubFooter(lang()) + `${flag("back_to_top") ? `<button class="back-top" aria-label="${t("Back to top")}" data-top>↑</button>` : ""}`;
   $("#menu")?.addEventListener("click", () => {

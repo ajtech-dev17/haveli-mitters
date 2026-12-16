@@ -1,3 +1,4 @@
+import {logoEditor} from "./logo.js";
 import {mountWorkspace,toolsBar,overviewHero} from "./workspace.js";
 import {desk} from "./desk.js";
 import {editClub} from "./club.js";
@@ -172,7 +173,7 @@ export async function start(list) {
        <div class="desk-title"><small>${t("Captain’s desk")}</small><h2 id="admin-title">${t("Dashboard")}</h2></div>
        <div class="desk-tools">${toolsBar()}</div>
        <div id="record-tools" hidden></div><div id="primary-actions" role="toolbar" aria-label="Main actions" hidden></div>
-      </header><div class="admin-content" id="content"></div></div></div>`;
+      </header><button class="btn secondary" style="margin:12px 16px 0;align-self:flex-start" id="desk-return">← ${lang()==="ur"?"ڈیش بورڈ":"Back to Dashboard"}</button><div class="admin-content"  id="content"></div></div></div>`;
   mountWorkspace(sections);
   bindCommon();
   $$("[data-signout]").forEach(
@@ -208,6 +209,9 @@ function render() {
   $("#record-tools").hidden=true;
   stopExtra?.();
   stopExtra = null;
+  const back=$("#desk-return");
+  back.style.display=tab==="overview"?"none":"inline-flex";
+  back.onclick=()=>$('[data-tab="overview"]').click();
   $("#admin-title").textContent = t(sections.find((s) => s[0] === tab)[1]);
   if (tab === "overview") overview();
   else if (tab === "desk") desk($("#content"),reload);
@@ -354,7 +358,7 @@ function editor(table, record) {
       data.opponent_balls == null ? "" : overs(data.opponent_balls);
   }
   const modal = $("#modal");
-  modal.innerHTML = `<div class="dialog-head"><h3>${t("Edit")} · ${t(table === "media" ? "Media & social" : table === "players" ? "Players" : "Matches")}</h3><button class="icon-btn" id="cancel-editor" aria-label="${t("Close")}">×</button></div><form id="record-form" class="editor-form"><div class="editor-scroll"><div class="form-grid">${formSchemas[table].map((f) => field(f, data)).join("")}</div>${table !== "matches" ? `<label class="field"><span>${t("Upload file")}</span><input id="asset-file" type="file" accept="${table === "players" ? "image/jpeg,image/png,image/webp" : "image/jpeg,image/png,image/webp,audio/*,video/mp4,video/webm"}"></label><p class="note">${t("Upload file")}: JPG/PNG/WebP ≤ 5 MB · audio ≤ 20 MB · video ≤ 40 MB</p>` : `<h3>${t("Player scorecard")}</h3><p class="note">${t("Played")} ✓ · ${t("Batted")} ✓ · ${t("Overs")}: 3.4 = 22 balls</p><div class="table-wrap score-scroll"><table class="score-editor"><thead><tr>${["Player", "Played", "Batted", "Runs", "Balls", "Fours", "Sixes", "Wickets", "Overs", "Conceded", "Catches", "Run outs", "Stumpings", "Not out"].map((k) => "<th>" + t(k) + "</th>").join("")}</tr></thead><tbody>${scoreRows(record)}</tbody></table></div>`}</div><div class="form-actions">${record.id ? `<button type="button" class="btn danger" id="delete-record">${t("Delete")}</button>` : ""}<button type="submit" name="intent" value="draft" class="btn secondary">${t("Save draft")}</button><button type="submit" name="intent" value="publish" class="btn">${t("Publish")}</button></div></form>`;
+  modal.innerHTML = `<div class="dialog-head"><h3>${t("Edit")} · ${t(table === "media" ? "Media & social" : table === "players" ? "Players" : "Matches")}</h3><button class="btn secondary" id="cancel-editor">← ${lang()==="ur"?"واپس":"Back"}</button></div><form id="record-form" class="editor-form"><div class="editor-scroll"><div class="form-grid">${formSchemas[table].map((f) => field(f, data)).join("")}</div>${table !== "matches" ? `<label class="field"><span>${t("Upload file")}</span><input id="asset-file" type="file" accept="${table === "players" ? "image/jpeg,image/png,image/webp" : "image/jpeg,image/png,image/webp,audio/*,video/mp4,video/webm"}"></label><p class="note">${t("Upload file")}: JPG/PNG/WebP ≤ 5 MB · audio ≤ 20 MB · video ≤ 40 MB</p>` : `<h3>${t("Player scorecard")}</h3><p class="note">${t("Played")} ✓ · ${t("Batted")} ✓ · ${t("Overs")}: 3.4 = 22 balls</p><div class="table-wrap score-scroll"><table class="score-editor"><thead><tr>${["Player", "Played", "Batted", "Runs", "Balls", "Fours", "Sixes", "Wickets", "Overs", "Conceded", "Catches", "Run outs", "Stumpings", "Not out"].map((k) => "<th>" + t(k) + "</th>").join("")}</tr></thead><tbody>${scoreRows(record)}</tbody></table></div>`}</div><div class="form-actions">${record.id ? `<button type="button" class="btn danger" id="delete-record">${t("Delete")}</button>` : ""}<button type="submit" name="intent" value="draft" class="btn secondary">${t("Save draft")}</button><button type="submit" name="intent" value="publish" class="btn">${t("Publish")}</button></div></form>`;
   if (table === "players" && (record.photo_path || record.photo_url)) {
     $(".editor-scroll", modal).insertAdjacentHTML(
       "beforeend",
@@ -643,6 +647,8 @@ async function controls() {
   if (tab !== "controls") return;
   $("#content").innerHTML =
     `<form id="settings-form"><div class="savebar"><span class="note">${t("Site controls")}</span><button class="btn secondary" type="submit" value="draft">${t("Save draft")}</button><button class="btn" type="submit" value="publish">${t("Publish")}</button></div>${configGroups.map(([title, fields]) => `<section class="admin-card"><h3>${t(title)}</h3><div class="form-grid">${fields.map((f) => field(f, draft)).join("")}</div>${title === "Brand & homepage" ? `<label class="field"><span>${t("Upload file")} · ${t("Logo URL")}</span><input id="logo-file" type="file" accept="image/png,image/jpeg,image/webp"></label>` : ""}</section>`).join("")}<section class="admin-card"><h3>${t("Pages & features")}</h3><input id="toggle-search" type="search" placeholder="${t("Search records")}" aria-label="${t("Search records")}">${features.map(([k, label]) => `<label class="toggle-row" data-toggle-label="${e(t(label).toLowerCase())}"><span><strong>${t(label)}</strong></span><input type="checkbox" class="switch" name="flag_${k}" ${draft.flags[k] ? "checked" : ""} aria-label="${t(label)}"></label>`).join("")}</section></form>`;
+  const logoInput=$('#settings-form [name="logo_url"]');
+  const logoFile=logoEditor(logoInput,$('#logo-file'));
   $("#settings-form").oninput = (ev) => {
     if (ev.target.id !== "toggle-search") dirty = true;
   };
@@ -675,7 +681,7 @@ async function controls() {
       features.forEach(
         ([k]) => (payload.flags[k] = data.get("flag_" + k) === "on"),
       );
-      const file = $("#logo-file").files[0];
+      const file = await logoFile();
       if (file) toast(t("Please wait…"));
       if (file) payload.logo_url = await upload(file);
       if (payload.logo_url && !url(payload.logo_url)) throw Error(t("Choose a valid logo URL."));
@@ -697,6 +703,8 @@ async function controls() {
         applyPreferences();
         toast(t("Published."));
       } else toast(t("Saved."));
+      logoInput.value=payload.logo_url;logoInput.oninput();
+      const mark=document.querySelector(".admin-sidebar .brand");if(mark)mark.outerHTML=brand();
       draft = payload;
       dirty = false;
     } catch (err) {

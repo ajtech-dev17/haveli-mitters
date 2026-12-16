@@ -1,3 +1,5 @@
+import {logoEditor} from "./logo.js";
+import {brand,applyPreferences} from "./core.js";
 import {footerLink} from "./core.js";
 import {editor} from "./home-order.js";
 import { upload, S, e, lang, db, api, toast, local } from "./core.js";
@@ -136,6 +138,7 @@ export function editClub(node) {
     input.oninput=()=>{pick.value='';show(/^https?:/.test(input.value)?input.value:'')};
     form.querySelector('#'+key+'-clear').onclick=()=>{input.value='';input.oninput()};
   }
+  const logoFile=logoEditor(control('logo'),form.querySelector('#logo-pick'),form.querySelector('#logo-view'));
   form.onsubmit=async event=>{
     event.preventDefault();
     const {logo,toss,tossUr,...clubPages}=Object.fromEntries(new FormData(form));
@@ -153,14 +156,14 @@ export function editClub(node) {
     form.querySelector("[type=submit]").disabled=true;
     try {
       for(const key of ['logo','banner']){
-        const file=form.querySelector('#'+key+'-pick').files[0];
+        const file=key==='logo'?await logoFile():form.querySelector('#banner-pick').files[0];
         const v=file?await upload(key==="banner"?await bannerFile(file):file):control(key).value.trim();
         if(v&&!/^https:\/\//i.test(v))throw Error("Use an HTTPS image URL.");
         if(key==='logo')config.logo_url=v;else config.clubPages.banner=v;
       }
       S.revision=await api(db().rpc("hm_publish_settings",{p_config:config,p_revision:S.revision}));
-      S.config=config;
-      control('logo').value=config.logo_url;control('banner').value=config.clubPages.banner;
+      S.config=config;applyPreferences();const mark=document.querySelector(".admin-sidebar .brand");if(mark)mark.outerHTML=brand();
+      control('logo').value=config.logo_url;control('logo').oninput();control('banner').value=config.clubPages.banner;
       for(const key of ['logo','banner'])form.querySelector('#'+key+'-pick').value='';
       toast("Published.");
     } catch(err){toast(err.message,true)}
