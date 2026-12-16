@@ -68,3 +68,46 @@
 .sc-recent span{min-width:27px;font-size:12px}
 }
 @media(max-width:530px){.sc-actions{gap:6px}.sc-actions span{flex-basis:100%}.sc-actions :is(button,a){flex:1;text-align:center;font-size:13px;padding:10px 6px}.sc-tabs{gap:4px}.sc-tabs button{font-size:12px}.sc-innings{padding:8px}}
+.hm-viewer{--hm-surface:var(--panel2,#182537);--hm-card:var(--panel,#111b29);--hm-primary:#215bb2;--hm-secondary:#7cdfff;--hm-border:var(--line,#394353);--hm-text-accent:var(--gold,#7cdfff);color:var(--text,#fff);background:var(--hm-card);text-align:start}
+dialog.hm-viewer:not([open]){display:none!important}
+dialog.hm-viewer[open]{position:fixed;inset:0;margin:auto;width:min(1000px,95vw);max-width:100vw;max-height:93dvh!important;border:1px solid var(--hm-border);padding:0;overflow:hidden!important;border-radius:24px;display:flex!important;flex-direction:column;box-shadow:0 26px 100px #0008}
+dialog.hm-viewer::backdrop{background:rgb(3 8 19 / .76);backdrop-filter:blur(7px)}
+body:has(dialog.hm-viewer[open]){overflow:hidden}
+.hm-viewer .viewer-bar{display:flex;align-items:center;gap:10px;flex:none;padding:14px 20px;border-bottom:1px solid var(--hm-border);background:var(--hm-card);position:sticky;top:0;z-index:2}
+.viewer-bar>div{flex:1;min-width:0}
+.viewer-bar strong,.viewer-bar small{display:block}
+.viewer-bar strong{font-size:18px;font-weight:800}
+.viewer-bar small{font-size:12px;opacity:.8}
+.hm-viewer .viewer-bar :is(button,a){border:1px solid var(--hm-border);color:inherit;background:var(--hm-surface);border-radius:12px;min-height:43px;padding:9px 15px;cursor:pointer;font-size:14px;font-weight:700}
+.hm-viewer .viewer-bar [data-dismiss]{background:var(--gold,#85e4ff);color:var(--on-gold,#122138)}
+.hm-viewer .viewer-body{padding:16px 20px;overflow:auto;min-height:0;overscroll-behavior:contain}
+.viewer-empty{padding:64px 15px;text-align:center;font-weight:600}
+.hm-viewer .sc-centre{max-width:1340px;margin:auto}
+.hm-viewer .sc-actions{gap:8px}
+.hm-viewer .sc-actions span{flex-basis:auto}
+.hm-viewer .sc-actions a,.hm-viewer .sc-tabs button{color:inherit;cursor:pointer}
+.hm-viewer .sc-tabs button[aria-pressed=true]{color:white}
+.hm-viewer .sc-table table{min-width:0;border-collapse:collapse;background:transparent}
+.hm-viewer .sc-table :is(th,td){white-space:normal;position:static}
+.hm-viewer .sc-xi ol{padding-inline-start:22px}
+.hm-viewer .sc-score{font-weight:900}
+.hm-viewer .sc-name small,.hm-viewer .sc-score small{letter-spacing:normal}
+body[data-page=live] #main.hm-viewer{width:min(100%,1080px);margin:auto;padding:0;min-height:100dvh}
+body[data-page=live] #main.hm-viewer.viewer-large,dialog.hm-viewer.viewer-large[open]{width:100%;height:100dvh;max-height:100dvh!important;border:0;border-radius:0}
+body[data-page=live] #main.hm-viewer.viewer-large{overflow:auto}
+@media(max-width:620px){
+ dialog.hm-viewer[open]{width:100%;max-height:97dvh!important;margin:auto 0 0;border-radius:20px 20px 0 0}
+ .hm-viewer .viewer-bar{padding:10px;gap:6px}
+ .hm-viewer .viewer-bar :is(button,a){padding:7px 10px;font-size:13px}
+ .viewer-bar strong{font-size:15px}.viewer-bar small{font-size:11px}
+ .hm-viewer .viewer-body{padding:10px 10px calc(16px + env(safe-area-inset-bottom))}
+ .hm-viewer .sc-centre{gap:10px}
+ .hm-viewer .sc-table :is(th,td){font-size:12px;padding:9px 4px}
+}
+.hm-viewer{font-family:var(--desk-font,"DM Sans"),Arial,sans-serif}
+.hm-viewer :is(button,th,td){font-family:inherit}
+dialog.hm-viewer[open]{width:min(1000px,95vw)!important;max-width:100vw!important}
+dialog.hm-viewer.viewer-large[open]{width:100vw!important;margin:0!important;border-radius:0}
+.hm-viewer .viewer-bar button:focus-visible{outline-offset:2px;outline-width:2px}
+.hm-viewer .sc-table th{text-transform:none;letter-spacing:normal}
+@media(max-width:620px){dialog.hm-viewer[open]{width:100vw!important;margin:auto 0 0!important}}

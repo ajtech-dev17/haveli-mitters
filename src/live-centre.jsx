@@ -2,7 +2,7 @@ import React,{useState,useRef,useEffect} from 'react';
 import {board,ballText,rate} from '../assets/js/scoreboard.js';
 import {overs} from '../assets/js/stats.js';
 
-export function LiveCentre({match,state,lang,onShare,settings}){
+export function LiveCentre({match,state,lang,onShare,settings,embedded=false}){
  const [tab,setTab]=useState('now'),[big,setBig]=useState(false);
  const ref=useRef(null),ur=lang==='ur',T=(en,u)=>ur?u:en;
  const v=match.broadcast,club={name:ur?state.clubSettings.clubNameUr:state.clubSettings.clubName,logo:state.clubSettings.logoUrl};
@@ -28,8 +28,8 @@ export function LiveCentre({match,state,lang,onShare,settings}){
  return <section ref={ref} className={'sc-centre'+(big?' sc-expanded':'')}>
   <div className="sc-actions"><span>{T('Updated','اپ ڈیٹ')} {new Date(v.updated_at).toLocaleTimeString(ur?'ur-PK':'en-PK',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Karachi'})} PKT</span>
    {stream&&<a href={stream} target="_blank" rel="noopener noreferrer">{T('Watch live','لائیو دیکھیں')}</a>}
-   {!big&&<button onClick={()=>onShare(match)}>{T('Share','شیئر')}</button>}
-   <button onClick={()=>setBig(!big)}>{big?T('Exit','واپس'):T('Expand','بڑی سکرین')}</button></div>
+   {!embedded&&!big&&<button onClick={()=>onShare(match)}>{T('Share','شیئر')}</button>}
+   {!embedded&&<button onClick={()=>setBig(!big)}>{big?T('Exit','واپس'):T('Expand','بڑی سکرین')}</button>}</div>
   <div onErrorCapture={ev=>{const img=ev.target;if(img.tagName==='IMG'){img.style.display='none';img.parentElement.dataset.missing='true'}}} dangerouslySetInnerHTML={{__html:board(v,club,settings,ur)}}/>
   <div className="sc-tabs">{[['now',T('Live','لائیو')],['card',T('Scorecard','اسکور کارڈ')],['balls',T('Balls','گیندیں')],['xi',T('Teams','ٹیمیں')]].filter(([k])=>k!=='balls'||settings.boardBalls!=='off').map(([k,label])=><button key={k} aria-pressed={tab===k} onClick={()=>setTab(k)}>{label}</button>)}</div>
   {tab==='now'&&<>

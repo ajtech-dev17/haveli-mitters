@@ -1,3 +1,4 @@
+import {viewer} from './viewer.js';
 import {presets,deliveryPad} from "./match-tools.js";
 import { S, $, $$, t, e, db, api, all, toast, dialog, date } from "./core.js";
 import { liveMarkup } from "./live-view.js";
@@ -29,7 +30,14 @@ export function mountScoring(root) {
     matches = [],
     players = [],
     lives = [];
-  host.innerHTML = `<div class="toolbar"><label class="field full"><span>${t("Choose match")}</span><select id="scoring-match"><option value="">${t("Please wait…")}</option></select></label><a class="btn secondary" href="live.html" target="_blank" rel="noopener">${t("Open live viewer")} ↗</a></div><div id="scoring-status" role="status" class="note"></div><div id="scoring-body"></div>`;
+  host.innerHTML = `<div class="toolbar"><label class="field full"><span>${t("Choose match")}</span><select id="scoring-match"><option value="">${t("Please wait…")}</option></select></label><button type="button" class="btn secondary" id="open-viewer" aria-haspopup="dialog">${t("Open live viewer")} ↗</button></div><div id="scoring-status" role="status" class="note"></div><div id="scoring-body"></div>`;
+  let popup,closeViewer;
+  $("#open-viewer",host).onclick=()=>{
+    if(popup?.open)return;
+    popup=document.createElement('dialog');
+    document.body.append(popup);
+    closeViewer=viewer(popup,matchId,true);
+  };
   const status = (message, error = false) => {
     if (!host.isConnected) return;
     const el = $("#scoring-status", host);
@@ -68,6 +76,7 @@ export function mountScoring(root) {
           return;
         }
         matchId = ev.target.value;
+        $("#scoring-body",host).replaceChildren();
         view = null;
         pending = null;
         setupShown = false;
@@ -82,8 +91,9 @@ export function mountScoring(root) {
   async function load(force = false) {
     if (stopped || !host.isConnected || !matchId || busy) return;
     try {
-      const data = await api(db().rpc("hm_live_view", { p_match: matchId }));
-      if (stopped) return;
+      const requested=matchId;
+      const data = await api(db().rpc("hm_live_view", { p_match: requested }));
+      if (stopped||requested!==matchId) return;
       const reconnected = !connected;
       connected = true;
       if (!data) {
@@ -444,7 +454,7 @@ export function mountScoring(root) {
   }
   init();
   timer = setInterval(() => {
-    if (!document.hidden) load();
+    if (!document.hidden && !popup?.open) load();
   }, 5000);
   heartbeat = setInterval(async () => {
     if (view?.scorer === S.user.id && !stopped && !document.hidden && !busy) {
@@ -461,6 +471,7 @@ export function mountScoring(root) {
   window.addEventListener("online", online);
   return () => {
     stopped = true;
+    closeViewer?.();
     clearInterval(timer);
     clearInterval(heartbeat);
     window.removeEventListener("online", online);
