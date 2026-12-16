@@ -278,7 +278,7 @@ export function bindCommon() {
 export function dialog(title, body) {
   const d = $("#modal");
   d.oncancel = null;
-  d.innerHTML = `<div class="dialog-head"><h3>${e(title)}</h3><button class="icon-btn" data-close aria-label="${t("Close")}">×</button></div><div class="dialog-body">${body}</div>`;
+  d.innerHTML = `<div class="dialog-head"><h3>${e(title)}</h3>${page==='admin'?'<button class="btn secondary" data-close>← '+(lang()==='ur'?'واپس':'Back')+'</button>':'<button class="icon-btn" data-close aria-label="'+t('Close')+'">×</button>'}</div><div class="dialog-body">${body}</div>`;
   bindCommon();
   if (!d.open) d.showModal();
   return d;

@@ -34,7 +34,7 @@ async function bannerFile(file){
   }catch{}finally{bitmap?.close()}
   return file;
 }
-export function editClub(node) {
+export function editClub(node,indexOnly=false,onDirty=()=>{}) {
   const pages=S.config.clubPages || {};
   const themes=[
     ["Heritage","#401909","#ffcb45"],["Pakistan Green","#064736","#a6f592"],
@@ -120,7 +120,10 @@ export function editClub(node) {
     <form id="entry"><select name="kind"><option>Income</option><option>Expense</option></select>
     <input name="amount" type="number" min="1" required placeholder="PKR"><input name="details" required placeholder="Description"><button class="btn">Record</button></form>
     <input type="search" id="inbox-search" placeholder="Search messages, trials and transactions" aria-label="Search inbox"><div id="inbox"></div></section>`;
+  if(indexOnly)return;
   const form=node.querySelector("form");
+  form.addEventListener("input",()=>onDirty(true));
+  form.addEventListener("click",ev=>{if(ev.target.closest('button[type="button"]'))onDirty(true)});
   editor(form,pages.blockOrder);
   const control=k=>form.elements.namedItem(k);
   const sample=()=>{const bg=control('primary').value,fg=control('gold').value;
@@ -162,7 +165,7 @@ export function editClub(node) {
         if(key==='logo')config.logo_url=v;else config.clubPages.banner=v;
       }
       S.revision=await api(db().rpc("hm_publish_settings",{p_config:config,p_revision:S.revision}));
-      S.config=config;applyPreferences();const mark=document.querySelector(".admin-sidebar .brand");if(mark)mark.outerHTML=brand();
+      S.config=config;onDirty(false);applyPreferences();const mark=document.querySelector(".admin-sidebar .brand");if(mark)mark.outerHTML=brand();
       control('logo').value=config.logo_url;control('logo').oninput();control('banner').value=config.clubPages.banner;
       for(const key of ['logo','banner'])form.querySelector('#'+key+'-pick').value='';
       toast("Published.");

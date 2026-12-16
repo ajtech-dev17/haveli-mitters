@@ -173,8 +173,20 @@ export async function start(list) {
        <div class="desk-title"><small>${t("Captain’s desk")}</small><h2 id="admin-title">${t("Dashboard")}</h2></div>
        <div class="desk-tools">${toolsBar()}</div>
        <div id="record-tools" hidden></div><div id="primary-actions" role="toolbar" aria-label="Main actions" hidden></div>
-      </header><button class="btn secondary" style="margin:12px 16px 0;align-self:flex-start" id="desk-return">← ${lang()==="ur"?"ڈیش بورڈ":"Back to Dashboard"}</button><div class="admin-content"  id="content"></div></div></div>`;
-  mountWorkspace(sections);
+      </header><div class="admin-content"  id="content"></div></div></div>`;
+  const trail=[];
+  let returning=false;
+  mountWorkspace(sections,()=>{
+    const template=document.createElement("template");
+    editClub(template,true);
+    return {club:template.content,configGroups,features};
+  });
+  $("#desk-return").onclick=()=>{
+    if(tab==="overview"){location.href="index.html";return}
+    returning=true;
+    try{$('[data-tab="'+(trail.at(-1)||'overview')+'"]').click()}
+    finally{returning=false}
+  };
   bindCommon();
   $$("[data-signout]").forEach(
     (b) =>
@@ -196,6 +208,9 @@ export async function start(list) {
         if (dirty && !confirm(t("Discard unsaved changes?"))) return;
         dirty = false;
         if (tab === "location") stopGeo(false);
+        if(returning)trail.pop();
+        else if(b.dataset.tab==="overview")trail.length=0;
+        else if(tab!==b.dataset.tab)trail.push(tab);
         tab = b.dataset.tab;
         $$("[data-tab]").forEach((x) => x.classList.toggle("active", x === b));
         render();
@@ -210,14 +225,14 @@ function render() {
   stopExtra?.();
   stopExtra = null;
   const back=$("#desk-return");
-  back.style.display=tab==="overview"?"none":"inline-flex";
-  back.onclick=()=>$('[data-tab="overview"]').click();
+  back.title=back.ariaLabel=tab==="overview"?(lang()==="ur"?"ویب سائٹ":"Back to website"):(lang()==="ur"?"واپس":"Back to previous section");
+
   $("#admin-title").textContent = t(sections.find((s) => s[0] === tab)[1]);
   if (tab === "overview") overview();
   else if (tab === "desk") desk($("#content"),reload);
   else if (["players", "matches", "moments", "media"].includes(tab))
     collection();
-  else if (tab === "club") editClub($("#content"));
+  else if (tab === "club") editClub($("#content"),false,value=>{if(tab==="club")dirty=value});
   else if (tab === "live") stopExtra = mountScoring($("#content"));
   else if (tab === "appearance") appearancePanel($("#content"));
   else if (tab === "controls") controls();
@@ -365,6 +380,21 @@ function editor(table, record) {
       `<label class="toggle-row"><span>${t("Remove current player photo")}</span><input type="checkbox" name="remove_photo"></label>`,
     );
   }
+  const findField=document.createElement('input');
+  findField.type='search';findField.placeholder=lang()==='ur'?'تلاش کریں':'Find field';
+  findField.setAttribute('aria-label',findField.placeholder);
+  findField.style.cssText='width:clamp(85px,24vw,220px);min-width:0';
+  $('#cancel-editor').before(findField);
+  let hit=0;
+  function locateField(){
+    const term=findField.value.toLowerCase().trim();
+    const matches=[...modal.querySelectorAll('label.field,label.toggle-row,h3')].filter(el=>el.closest('.editor-scroll')&&term&&(el.querySelector('span')||el).textContent.toLowerCase().includes(term));
+    const el=matches[hit%matches.length];
+    findField.setAttribute('aria-invalid',String(!!term&&!el));
+    if(el){el.scrollIntoView({block:'center'});el.animate([{outline:'2px solid var(--gold)'},{outline:'2px solid transparent'}],1600)}
+  }
+  findField.oninput=()=>{hit=0;locateField()};
+  findField.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();hit++;locateField()}};
   let edited = false;
   const scoreTable=modal.querySelector(".score-scroll");
   if(scoreTable){

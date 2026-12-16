@@ -26,7 +26,7 @@ const paths=[
 'M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3M12 14v3',
 'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0'];
 const icon=d=>`<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-export const toolsBar=()=>`<button id="drawer" aria-label="Menu" aria-expanded="false">☰</button><button id="finder" aria-label="Search">${icon('M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6')}<span>Search</span><kbd>Ctrl K</kbd></button><button id="personal" aria-label="Themes & fonts">Aa<span> Design</span></button>${S.config.flags.language_switch!==false?'<button data-language>'+(lang()==='ur'?'EN':'اردو')+'</button>':''}<button data-signout id="exit">${icon('M10 4H4v16h6M9 12h12m-5-5 5 5-5 5')} ${lang()==='ur'?'لاگ آؤٹ':'Log out'}</button>`;
+export const toolsBar=()=>`<button id="drawer" aria-label="Menu" aria-expanded="false">☰</button><button id="desk-return">← <span>${lang()==='ur'?'واپس':'Back'}</span></button><button id="finder" aria-label="Search">${icon('M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6')}<span>Search</span><kbd>Ctrl K</kbd></button><button id="personal" aria-label="Themes & fonts">Aa<span> Design</span></button>${S.config.flags.language_switch!==false?'<button data-language>'+(lang()==='ur'?'EN':'اردو')+'</button>':''}<button data-signout id="exit">${icon('M10 4H4v16h6M9 12h12m-5-5 5 5-5 5')} ${lang()==='ur'?'لاگ آؤٹ':'Log out'}</button>`;
 export function overviewHero(){
  const ready=S.players.filter(p=>p.published&&p.status==='active'&&p.inSquad).length;
  const next=S.matches.filter(m=>m.published&&m.status==='upcoming'&&Date.parse(m.starts_at)>Date.now()).sort((a,b)=>Date.parse(a.starts_at)-Date.parse(b.starts_at))[0];
@@ -35,7 +35,7 @@ export function overviewHero(){
  <div class="fast-links"><button data-jump="matches">Matches →</button><button data-jump="club">Homepage →</button><button data-jump="live">Live scoring →</button></div></div>
  <button data-jump="players" class="lineup-ring" style="--progress:${Math.min(ready/11,1)*360}deg"><span><b>${ready}/11</b>Playing XI</span></button></div>`;
 }
-export function mountWorkspace(sections){
+export function mountWorkspace(sections,catalog){
  const host=$('.admin-layout'),content=$('#content'),header=$('.admin-top'),actions=$('#primary-actions'),nav=$('.admin-sidebar');
  const tabs=[...nav.querySelectorAll('[data-tab]')];
  tabs.forEach((b,i)=>b.insertAdjacentHTML('afterbegin',icon(paths[i]||paths[0])));
@@ -55,7 +55,7 @@ export function mountWorkspace(sections){
  paint();
  const popup=document.createElement('dialog');popup.className='desk-popup';document.body.append(popup);
  function open(title,html){
-   popup.innerHTML=`<div class="dialog-head"><h3>${title}</h3><button class="icon-btn" aria-label="Close">×</button></div><div class="dialog-body">${html}</div>`;
+   popup.innerHTML=`<div class="dialog-head"><h3>${title}</h3><button class="btn secondary" aria-label="Back">← Back</button></div><div class="dialog-body">${html}</div>`;
    popup.querySelector('button').onclick=()=>popup.close();popup.showModal();
  }
  $('#personal').onclick=()=>{
@@ -78,26 +78,85 @@ export function mountWorkspace(sections){
    if(!host.isConnected||document.querySelector('dialog[open]'))return;
    open('Search dashboard','<input id="desk-query" type="search" placeholder="Pages, players, jersey, matches, media, settings…" aria-label="Search dashboard"><select id="query-group" aria-label="Filter results"><option value="">All results</option><option value="players">Players</option><option value="matches">Matches</option><option value="media">Media & gallery</option><option value="pages">Pages & controls</option></select><div id="query-info" aria-live="polite"></div><div id="desk-results" role="listbox"></div>');
    const input=$('#desk-query'),results=$('#desk-results');
-   const rows=sections.map(([key,title])=>[t(title),'Page',()=>jump(key),title]);
+   const rows=sections.map(([key,title])=>[t(title),'Page',()=>{if(current()!==key)jump(key);else window.scrollTo({top:0})},title]);
    rows.push(['AJTech.dev · Developer card','Shortcut',developer],['Dashboard themes & fonts','Shortcut',()=>$('#personal').click()]);
-   for(const [key,name] of [['club','Logo · footer · banner · colour themes · announcement · toss · homepage builder · sponsors'],['controls','Site settings · privacy · language · login'],['desk','Recycle bin · activity · restore · availability'],['appearance','Public fonts · appearance'],['access','Invitations · team access'],['overview','Export backup']])rows.push([name,'Shortcut',()=>jump(key)]);
-   for(const el of content.querySelectorAll('h2,h3,summary,label.field,label.toggle-row')){
-     const label=(el.querySelector('span,strong')?.textContent||el.firstChild?.textContent||'').trim();
-     if(!label||label.length>100)continue;
-     rows.push([label,'On this page',()=>{
+   const current=()=>tabs.find(b=>b.classList.contains('active'))?.dataset.tab;
+
+   const {club,configGroups,features}=catalog();
+   const reveal=el=>{
+     const filter=$('#toggle-search');
+     if(filter){filter.value='';filter.oninput?.({target:filter})}
+     for(let d=el.closest('details');d;d=d.parentElement?.closest('details'))d.open=true;
+     requestAnimationFrame(()=>{
        if(!el.isConnected)return;
-       const filter=$('#toggle-search');if(filter){filter.value='';filter.oninput?.({target:filter})}
-       const d=el.closest('details');if(d)d.open=true;
-       el.scrollIntoView({block:'center'});el.animate([{outline:'3px solid var(--gold)'},{outline:'3px solid transparent'}],1800)
-     }]);
+       el.scrollIntoView({block:'center'});
+       el.animate([{outline:'3px solid var(--gold)'},{outline:'3px solid transparent'}],2100);
+     });
+   };
+   const go=(key,target,click=false)=>()=>{
+     if(current()!==key)jump(key);
+     if(current()!==key)return;
+     const locate=()=>{
+       if(current()!==key)return true;
+       const el=typeof target==='function'?target():document.querySelector(target);
+       if(!el)return false;
+       if(click)el.click();else reveal(el.closest('label')||el);
+       return true;
+     };
+     if(locate())return;
+     const watcher=new MutationObserver(()=>{if(locate())watcher.disconnect()});
+     watcher.observe(content,{childList:true,subtree:true});
+     setTimeout(()=>watcher.disconnect(),10000);
+   };
+   const add=(key,label,target,extra='',click=false)=>rows.push([label,t(sections.find(([id])=>id===key)[1]),go(key,target,click),extra]);
+   for(const [key,name] of [['players','player'],['matches','match'],['moments','moment'],['media','media']])
+     add(key,'Add '+name,'#add','create new '+(key==='moments'?'gallery photo':''),true);
+   const fields='h2,h3,summary,label.field,label.toggle-row';
+   const titleOf=el=>(el.querySelector('span,strong')?.textContent||el.firstChild?.textContent||'').trim();
+   let section='';
+   for(const el of club.querySelectorAll(fields)){
+     const label=titleOf(el);
+     if(!label)continue;
+     if(el.matches('h2'))section=label;
+     const name=el.querySelector('[name]')?.name;
+     if(!name&&!el.matches('h2,h3'))continue;
+     const heading=section;
+     const aliases={'Footer':'bottom links copyright فٹر','Playing XI':'playing 11 lineup squad captain mobile','Colour themes':'color theme skin','Homepage announcement':'news notice اعلان',Logo:'background clean upload لوگو','Trials, messages & treasury':'inbox income expense finance'}[label]||'';
+     add('club',name?heading+' · '+label:label,()=>name?content.querySelector('[name="'+CSS.escape(name)+'"]'):[...content.querySelectorAll('h2,h3')].find(h=>titleOf(h)===label),aliases+' '+(name||''));
+   }
+   for(const [groupName,list] of configGroups)for(const [key,label] of list)
+     add('controls',t(label),'#settings-form [name="'+key+'"]',groupName+' '+label+' '+key);
+   for(const [key,label] of features)add('controls',t(label)+' · On / off','[name="flag_'+key+'"]','enable disable visibility '+label);
+   for(const [key,label] of [['body','Body'],['heading','Heading'],['urdu','Urdu']])add('appearance',label+' font','[name="font_'+key+'"]','typography');
+   for(const [label,extra] of [['Match availability','attendance'],['Recycle bin','restore trash deleted'],['Latest activity','history log']])
+     add('desk',label,()=>[...content.querySelectorAll('h2')].find(h=>titleOf(h)===label),extra);
+   for(const [key,label] of [['display_name','Display name'],['email','New email'],['password','Change password']])
+     add('account',label,'#account-form [name="'+key+'"]','update profile');
+   for(const [key,label] of [['label','Location label'],['latitude','Latitude'],['longitude','Longitude'],['minutes','Expiry in minutes']])
+     add('location',label,'#location-form [name="'+key+'"]','map gps');
+   add('location','Device GPS','#device','current location');
+   add('live','Choose match for live scoring','#scoring-match','scoreboard');
+   add('access','Invite player','#player-invite-form','invitation link');
+   add('access','Player access','#access-search','login permissions');
+   add('appearance','Appearance preview','#appearance-preview','theme contrast');
+   add('club','Income & expense entry','#entry','treasury transaction');
+   add('club','Search messages and trials','#inbox-search','inbox');
+   add('players','Squad selection and captain','#admin-search','playing 11 vice captain leadership in squad');
+   add('overview','Export backup','#backup','download data');
+   add('club','Clean logo background','#logo-pick','remove white transparent');
+   for(const [key,name] of [['access','Invitations · team access'],['location','Map · GPS · location'],['live','Live scoring · overs · runs · wickets'],['appearance','Public appearance · dark and light mode']])rows.push([name,'Shortcut',()=>{if(current()!==key)jump(key)}]);
+   for(const el of content.querySelectorAll(fields+',button:not([data-edit])')){
+     const label=titleOf(el);
+     if(!label||label.length>100||rows.some(r=>r[0]===label))continue;
+     rows.push([label,'On this page',()=>reveal(el)]);
    }
    for(const [key,records] of [['players',S.players],['matches',S.matches],['media',S.media]])for(const r of records){
      const dest=r.kind==='moment'?'moments':key;
      const label=r.name||r.opponent||r.title||'';
      rows.push([label+(key==='players'?' #'+r.jersey:key==='matches'?' · '+String(r.starts_at).slice(0,10):''),dest,()=>{
-       jump(dest);const filter=$('#admin-search');if(!filter||!tabs.some(b=>b.dataset.tab===dest&&b.classList.contains('active')))return;
-       filter.value=label;filter.dispatchEvent(new Event('input'));
-       [...content.querySelectorAll('[data-edit]')].find(b=>b.dataset.edit===r.id)?.click();
+       if(current()!==dest)jump(dest);const filter=$('#admin-search');if(!filter||!tabs.some(b=>b.dataset.tab===dest&&b.classList.contains('active')))return;
+       $('#publication').value='';filter.value=label;filter.dispatchEvent(new Event('input'));
+       [...content.querySelectorAll('[data-edit]')].find(b=>b.dataset.edit===String(r.id))?.click();
      },[r.name_ur,r.venue,r.opponent_ur,r.title_ur,r.category,r.role,r.season,r.published?"published":"draft"].join(' ')]);
    }
    const group=$('#query-group'),info=$('#query-info');
@@ -128,7 +187,7 @@ export function mountWorkspace(sections){
      }
      matches.sort((a,b)=>b.rank-a.rank);
      const cap=80;
-     info.textContent=matches.length?(matches.length>cap?'First 80 of ':'')+matches.length+' results · ↑ ↓ Select · Enter Open':'No results. Try another name or jersey number.';
+     info.textContent=matches.length?(matches.length>cap?'First 80 of ':'')+matches.length+' results · ↑ ↓ Select · Enter Open':'No results. Try a setting, action or player name.';
      for(const {row:[label,type,run]} of matches.slice(0,cap)){
        const btn=document.createElement('button');btn.id='hit-'+results.children.length;btn.setAttribute('role','option');
        const index=norm(label).indexOf(q);

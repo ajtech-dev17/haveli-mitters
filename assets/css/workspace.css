@@ -151,3 +151,13 @@ body.hm-desk{--line:color-mix(in srgb,var(--text) 13%,transparent);--body-font:v
  .hm-desk #records td label input{margin:0}
  .hm-desk #records td:last-child button{background:var(--panel2);padding:8px 16px;border-radius:10px}
 }
+.hm-desk #desk-return{font-weight:700;white-space:nowrap}
+.hm-desk #modal .dialog-head h3{min-width:0;overflow-wrap:anywhere}
+.hm-desk #cancel-editor{white-space:nowrap;padding:8px}
+.hm-desk input[type=search][aria-invalid=true]{outline:2px solid #ea7868}
+@media(max-width:480px){
+.hm-desk .desk-tools{gap:3px;flex-wrap:wrap}
+.hm-desk .desk-tools button{justify-content:center;padding-inline:6px;min-width:34px;gap:3px}
+.hm-desk #modal .dialog-head{gap:6px;padding:9px}
+.hm-desk #modal .dialog-head h3{font-size:13px}
+}
