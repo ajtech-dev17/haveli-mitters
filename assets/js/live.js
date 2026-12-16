@@ -1,4 +1,5 @@
-import { S, $, t, db, api, settings, shell, head, flag } from "./core.js";
+import {board} from './scoreboard.js';
+import { lang,S, $, t, db, api, settings, shell, head, flag } from "./core.js";
 import { liveMarkup } from "./live-view.js";
 const main = $("#main"),
   id = new URLSearchParams(location.search).get("match");
@@ -27,7 +28,9 @@ async function refresh(initial = false) {
       ? await api(db().rpc("hm_live_view", { p_match: id }))
       : null;
     const stale = data && !id && Date.now()-Date.parse(data.updated_at)>=86400000;
-    $("#live-score").innerHTML = liveMarkup(stale ? null : data);
+    const banner=!stale&&data?.state?.innings?.length&&['live','break','review'].includes(data.state.phase)
+      ?board(data,{name:S.config.brand_name,logo:S.config.logo_url},S.config.clubPages||{},lang()==='ur'):'';
+    $("#live-score").innerHTML = banner+liveMarkup(stale ? null : data);
     $("#connection").textContent = t(
       db()
         ? "Connected · updates every 5 seconds"

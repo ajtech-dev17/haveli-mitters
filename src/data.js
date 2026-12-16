@@ -54,7 +54,7 @@ function withScore(base,v){
         batting:Object.entries(i.batters||{}).map(([id,b])=>({...b,playerId:names.get(id)||'—'})),
         bowling:Object.entries(i.bowlers||{}).map(([id,b])=>({...b,name:names.get(id)||'—',overs:overs(b.balls),legalBalls:b.balls,runs:b.conceded??b.runs}))};
     }
-    Object.assign(match,{status:'Live',format:formatOf(Math.ceil(current.limit/6)),maxOvers:Math.ceil(current.limit/6),currentInnings:innings.length,
+    Object.assign(match,{broadcast:v,status:'Live',format:formatOf(Math.ceil(current.limit/6)),maxOvers:Math.ceil(current.limit/6),currentInnings:innings.length,
       battingTeam:current.side==='home'?'club':'opponent',revisedTarget:current.target,tossSummary:base.toss,
       liveState:{recentBalls:(current.recent||[]).map(b=>b.wicket?'W':String(b.runs??0)+(b.kind==='wide'?'wd':b.kind==='noball'?'nb':'')),freeHit:current.free_hit},
       resultSummary:current.target?'Target '+current.target+' · '+Math.max(0,current.target-current.runs)+' required from '+Math.max(0,current.limit-current.balls)+' balls':v.state.phase});
@@ -115,7 +115,7 @@ export async function loadPortal(){
   });
   const gallery=media.filter(x=>x.kind==='moment').map(x=>({...x,imageUrl:url(x.url),date:x.created_at?.slice(0,10)}));
   const polls=choices.length>1?[{id:'poll',question,status:'active',options:choices.map((text,id)=>({id:String(id),text,votes:Number(counts[text])||0}))}]:[];
-  const base={summarize:rows=>player({},rows).historicalBaseStats,language:lang(),players:roster.map(p=>player(p,byPlayer.get(p.id)||[])),
+  const base={broadcastSettings:pages,summarize:rows=>player({},rows).historicalBaseStats,language:lang(),players:roster.map(p=>player(p,byPlayer.get(p.id)||[])),
     winRate:played.size?Math.round(100*games.filter(g=>played.has(g.id)&&g.result==='won').length/played.size)+'%':'—',
     news,sponsors,tournaments,gallery,polls,toss:c.lineup?.toss||'',
     clubSettings:{clubName:c.brand_name,clubNameUr:c.brand_name_ur,shortName:c.brand_name,logoUrl:url(c.logo_url),
@@ -149,7 +149,12 @@ export function watchPortal(setState){
       const [next,live]=await Promise.all([stamp(),liveRequest()]);
       if(!active)return;
       if(next!==version){document.body.hidden=true;location.reload();return}
-      setState(s=>withScore(s,live));
+      setState(s=>{
+        const prev=s.matches.find(m=>m.broadcast)?.broadcast;
+        if(!prev&&!live)return s;
+        if(prev&&live&&prev.match_id===live.match_id&&prev.updated_at===live.updated_at&&Date.now()-Date.parse(live.updated_at)<86400000&&JSON.stringify(prev)===JSON.stringify(live))return s;
+        return withScore(s,live);
+      });
     }catch{if(active)setState(s=>withScore(s,null))}
     finally{busy=false}
   }

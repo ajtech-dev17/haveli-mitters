@@ -1,3 +1,4 @@
+import {LiveCentre} from './live-centre.jsx';
 import {ordered} from '../assets/js/home-order.js';
 import {Ticker,MatchDesk,FormBook,Spotlight,Awards} from './extras.jsx';
 import {S,DEVELOPER,developer,setPref,clubFooter} from '../assets/js/core.js';
@@ -2844,6 +2845,7 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
     }
 
     function MatchScoreboardPanel({ match, state, lang, onShare }) {
+      if(match.broadcast)return <LiveCentre key={match.id} match={match} state={state} lang={lang} onShare={onShare} settings={state.broadcastSettings||{}}/>;
       const embedUrl = extractYouTubeEmbedUrl(match.youtubeUrl);
       const rules = getMatchRulesConfig(match);
       const { maxOvers, maxLegalBalls } = rules;
@@ -3118,7 +3120,22 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
       const liveMatches = state.matches.filter((m) => m.status === 'Live');
       const [selectedId, setSelectedId] = useState(liveMatches[0]?.id || state.matches[0]?.id);
       const activeMatch = liveMatches.find(m=>m.id===selectedId) || liveMatches[0];
-      if(!activeMatch) return <p className="text-center p-12">{lang==='ur'?'اس وقت کوئی میچ لائیو نہیں ہے':'No live match right now.'}</p>;
+      if(!activeMatch){
+        const ur=lang==='ur',next=state.websiteSettings.pageToggles.matches!==false&&state.matches.find(m=>m.status==='Upcoming'&&Date.parse(m.startsAt)>Date.now());
+        return <div className="max-w-4xl mx-auto px-4 py-8 text-center space-y-5">
+          <h2 className="font-black text-xl">{ur?'اس وقت کوئی میچ لائیو نہیں ہے':'No live match right now'}</h2>
+          {next&&<div className="hm-compare space-y-4">
+            <b>{ur?'اگلا میچ':'Next match'} · {next.date} · {next.time}</b>
+            <div className="sc-xi">
+              {[[state.clubSettings.clubName,state.clubSettings.logoUrl],[next.opponentName,state.broadcastSettings?.boardLogos?.[next.id]]].map(([name,logo],i)=><div key={i}>
+                {logo&&/^https?:/i.test(logo)&&<img className="hm-emblem mx-auto w-20 h-20 mb-2" src={logo} alt="" onError={e=>e.currentTarget.hidden=true}/>}
+                <strong>{name}</strong></div>)}
+            </div>
+            <p>{[next.format!=='Unknown'&&next.format+' · '+next.maxOvers+' ov',next.venue].filter(Boolean).join(' · ')}</p>
+          </div>}
+          {state.websiteSettings.pageToggles.matches!==false&&<a className="inline-block px-4 py-3 rounded-xl font-bold border" href="#/matches">{ur?'تمام میچ':'View all matches'}</a>}
+        </div>
+      }
       return (
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-5">
           {liveMatches.length > 1 && (
@@ -3879,7 +3896,7 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
 
           <div onClick={ev=>{if(ev.target.closest('#developer'))developer()}} dangerouslySetInnerHTML={{__html:clubFooter(lang)}}/>
 
-          <EdgeDockScrollControls hidden={Boolean(shareMatch || celebrateMatch || idCardPlayer || xiSheetOpen)} />
+          <EdgeDockScrollControls hidden={Boolean(route==='#/live-score'||state.matches.some(m=>m.broadcast&&route==='#/match/'+m.id)||shareMatch || celebrateMatch || idCardPlayer || xiSheetOpen)} />
           <ScorecardShareModal match={shareMatch} state={state} onClose={() => setShareMatch(null)} onToast={showToast} />
           <MatchCelebrationModal match={celebrateMatch} state={state} lang={lang} onClose={() => setCelebrateMatch(null)} onShare={(m) => setShareMatch(m)} />
           <PlayerIdCardModal player={idCardPlayer} state={state} onClose={() => setIdCardPlayer(null)} onToast={showToast} />

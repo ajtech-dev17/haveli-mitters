@@ -1,3 +1,4 @@
+import {boardSettings,bindBoard} from './board-editor.js';
 import {logoEditor} from "./logo.js";
 import {brand,applyPreferences} from "./core.js";
 import {footerLink} from "./core.js";
@@ -58,6 +59,7 @@ export function editClub(node,indexOnly=false,onDirty=()=>{}) {
     <p class="note">Select 11 active, published players under Players using In Squad. Edit leadership and display order on their profiles.</p>
     <div class="form-grid">${textField('toss','Toss announcement',S.config.lineup?.toss)}
     ${textField('tossUr','Toss announcement (Urdu)',S.config.lineup?.tossUr)}</div>
+    ${boardSettings(selector)}
     <h2>Homepage announcement</h2>
     <p class="note">One pinned message above the banner. Leave both messages blank to remove. Optional dates use Pakistan time (UTC+5). Schedule display only. Saved messages are public data.</p>
     <div class="form-grid">
@@ -141,6 +143,7 @@ export function editClub(node,indexOnly=false,onDirty=()=>{}) {
     input.oninput=()=>{pick.value='';show(/^https?:/.test(input.value)?input.value:'')};
     form.querySelector('#'+key+'-clear').onclick=()=>{input.value='';input.oninput()};
   }
+  const display=bindBoard(form);
   const logoFile=logoEditor(control('logo'),form.querySelector('#logo-pick'),form.querySelector('#logo-view'));
   form.onsubmit=async event=>{
     event.preventDefault();
@@ -164,8 +167,9 @@ export function editClub(node,indexOnly=false,onDirty=()=>{}) {
         if(v&&!/^https:\/\//i.test(v))throw Error("Use an HTTPS image URL.");
         if(key==='logo')config.logo_url=v;else config.clubPages.banner=v;
       }
+      await display.apply(config.clubPages);
       S.revision=await api(db().rpc("hm_publish_settings",{p_config:config,p_revision:S.revision}));
-      S.config=config;onDirty(false);applyPreferences();const mark=document.querySelector(".admin-sidebar .brand");if(mark)mark.outerHTML=brand();
+      S.config=config;display.reset();onDirty(false);applyPreferences();const mark=document.querySelector(".admin-sidebar .brand");if(mark)mark.outerHTML=brand();
       control('logo').value=config.logo_url;control('logo').oninput();control('banner').value=config.clubPages.banner;
       for(const key of ['logo','banner'])form.querySelector('#'+key+'-pick').value='';
       toast("Published.");

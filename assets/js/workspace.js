@@ -144,6 +144,7 @@ export function mountWorkspace(sections,catalog){
    add('players','Squad selection and captain','#admin-search','playing 11 vice captain leadership in squad');
    add('matches','Manual stats','#manual-stats','scorecard player performance add statistics batting bowling fielding',true);
    add('overview','Export backup','#backup','download data');
+   add('club','Live score design & opponent logo','#board-editor','scoreboard match display theme layout');
    add('club','Clean logo background','#logo-pick','remove white transparent');
    for(const [key,name] of [['access','Invitations · team access'],['location','Map · GPS · location'],['live','Live scoring · overs · runs · wickets'],['appearance','Public appearance · dark and light mode']])rows.push([name,'Shortcut',()=>{if(current()!==key)jump(key)}]);
    for(const el of content.querySelectorAll(fields+',button:not([data-edit])')){
