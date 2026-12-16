@@ -1369,8 +1369,8 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
 
     function computePlayerRates(st) {
       const s = st || {};
-      const dismissals = Math.max(1, (Number(s.innings) || 0) - (Number(s.notOuts) || 0));
-      const batAvg = Number(s.innings) > 0 ? ((Number(s.runs) || 0) / dismissals).toFixed(2) : '0.00';
+      const dismissals = Math.max(0, (Number(s.innings) || 0) - (Number(s.notOuts) || 0));
+      const batAvg = dismissals ? ((Number(s.runs) || 0) / dismissals).toFixed(2) : '—';
       const batSr = Number(s.ballsFaced) > 0 ? (((Number(s.runs) || 0) / Number(s.ballsFaced)) * 100).toFixed(1) : '0.0';
       const oversNum = Number(s.oversBowled) || 0;
       const wholeOvers = Math.floor(oversNum);
@@ -2696,6 +2696,7 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
             </button>
           </div>
 
+          <FormLine p={player} ur={lang==='ur'}/>
           <div className="p-6 rounded-3xl stadium-grid pitch-stripes text-white border border-amber-400/35 flex flex-col sm:flex-row items-center sm:items-start justify-between gap-5">
             <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 text-center sm:text-left">
               <PlayerAvatar player={player} size="lg" />
@@ -2884,7 +2885,7 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
                     <span>{ppStatus.label}</span>
                   </span>
                 )}
-                <span className="text-xs font-bold text-amber-200">{match.format}{!rules.isMultiDay ? ` (${maxOvers} Ov)` : ` (Inn ${match.currentInnings})`} • {match.date} • {match.venue}</span>
+                <span className="text-xs font-bold text-amber-200">{match.format==='Unknown'?'Format unlisted':match.format}{match.format==='Unknown'?'':!rules.isMultiDay ? ` (${maxOvers} Ov)` : ` (Inn ${match.currentInnings})`} • {match.date} • {match.venue}</span>
               </div>
               <button type="button" onClick={() => onShare(match)} style={{ backgroundColor: 'var(--hm-secondary)' }} className="px-4 py-2 rounded-xl text-stone-950 font-black text-xs shadow inline-flex items-center gap-1.5">
                 <Icon name="share" size={14} />
@@ -2907,7 +2908,7 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
                   </div>
                   <div className="text-right shrink-0">
                     <div className="text-2xl sm:text-3xl font-black text-amber-300">{match.clubInnings.runs}/{match.clubInnings.wickets}</div>
-                    <div className="text-xs text-amber-100/80">Overs: {clubOvers} / {maxOvers}.0</div>
+                    <div className="text-xs text-amber-100/80">Overs: {clubOvers}{match.format!=='Unknown'&&' / '+maxOvers+'.0'}</div>
                   </div>
                 </div>
               </div>
@@ -2927,7 +2928,7 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
                   </div>
                   <div className="text-right shrink-0">
                     <div className="text-2xl sm:text-3xl font-black">{match.opponentInnings.runs}/{match.opponentInnings.wickets}</div>
-                    <div className="text-xs text-amber-100/80">Overs: {oppOvers} / {maxOvers}.0</div>
+                    <div className="text-xs text-amber-100/80">Overs: {oppOvers}{match.format!=='Unknown'&&' / '+maxOvers+'.0'}</div>
                   </div>
                 </div>
               </div>
@@ -3063,12 +3064,13 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
 
     function MatchesView({ state, navigate, lang, onShare }) {
       const [statusFilter, setStatusFilter] = useState('All');
-      const filtered = state.matches.filter((m) => statusFilter === 'All' || m.status === statusFilter);
+      const [format,setFormat]=useState(''),[query,setQuery]=useState('');
+      const filtered=state.matches.filter(m=>(statusFilter==='All'||m.status===statusFilter)&&(!format||format===m.format)&&[m.opponentName,m.venue,m.date].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
       return (
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h1 className="text-2xl sm:text-3xl font-black">{I18N[lang].matchesFixturesTitle}</h1>
-            <div className="flex gap-1.5">
+            <div className="flex flex-wrap gap-1.5">
               {['All', 'Live', 'Upcoming', 'Completed'].map((st) => (
                 <button key={st} type="button" onClick={() => setStatusFilter(st)} className={`px-3.5 py-2 rounded-xl text-xs font-black ${statusFilter === st ? 'bg-[var(--hm-primary)] text-amber-200' : 'bg-[var(--hm-card)] border border-[var(--hm-border)]'}`}>
                   {I18N[lang][`status${st}`] || st}
@@ -3076,6 +3078,11 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
               ))}
             </div>
           </div>
+          <div className="hm-insights">
+            <input type="search" className="hm-stat-search" style={{margin:0}} aria-label="Find match" placeholder={lang==='ur'?'میچ تلاش کریں':'Find match'} value={query} onChange={e=>setQuery(e.target.value)}/>
+            <select aria-label="Format" value={format} onChange={e=>setFormat(e.target.value)}><option value="">{lang==='ur'?'تمام فارمیٹ':'All formats'}</option>{['T20','ODI','Mini','Custom','Unknown'].map(x=><option key={x}>{x}</option>)}</select>
+          </div>
+          {!filtered.length&&<p>{lang==='ur'?'کوئی میچ نہیں':'No matches found.'}</p>}
           <div className="space-y-4">
             {filtered.map((m) => (
               <div key={m.id} className="p-5 rounded-3xl bg-[var(--hm-card)] border border-[var(--hm-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
@@ -3084,11 +3091,11 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
                     <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase ${m.status === 'Live' ? 'bg-red-600 text-white' : m.status === 'Completed' ? 'bg-emerald-600 text-white' : 'bg-[var(--hm-badge-bg)] text-[var(--hm-badge-text)]'}`}>
                       {translateStatus(lang, m.status)}
                     </span>
-                    <span className="text-xs text-[var(--hm-muted)] font-bold">{m.date} • {m.venue}</span>
+                    <span className="text-xs text-[var(--hm-muted)] font-bold">{m.format!=='Unknown'&&m.format+' · '+m.maxOvers+' ov · '}{m.date} • {m.venue}</span>
                   </div>
                   <h3 className="font-black text-base sm:text-lg truncate">{m.title}</h3>
                   <div className="text-sm font-black text-[var(--hm-text-accent)]">
-                    {state.clubSettings.shortName} ({m.clubInnings.runs}/{m.clubInnings.wickets}) vs {m.opponentName} ({m.opponentInnings.runs}/{m.opponentInnings.wickets})
+                    {m.status==="Upcoming"?m.time:<>{state.clubSettings.shortName} ({m.clubInnings.runs}/{m.clubInnings.wickets}) vs {m.opponentName} ({m.opponentInnings.runs}/{m.opponentInnings.wickets})</>}
                   </div>
                   <div className="text-xs font-bold text-emerald-700 dark:text-emerald-400">{m.resultSummary}</div>
                 </div>
@@ -3143,10 +3150,42 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
       );
     }
 
+    function FormLine({p,ur}){
+      const recent=(p.performances||[]).slice(0,5);
+      if(!recent.length)return null;
+      return <div className="form-line"><strong>{ur?'آخری پانچ میچ':'Last 5 · newest first'}</strong>
+        {recent.map(r=><div key={r.match_id}><small>{r.vs}</small><b>{r.batted?r.runs+(r.not_out?'*':''):'DNB'} · {r.wickets}w</b></div>)}
+      </div>
+    }
+    function CompareStats({players,ur}){
+      const [a,setA]=useState(''),[b,setB]=useState('');
+      if(players.length<2)return null;
+      const left=players.find(x=>x.id===a)||players[0];
+      const right=players.find(x=>x.id===b&&x!==left)||players.find(x=>x!==left);
+      const choose=(p,set,other)=><select aria-label={set===setA?'Player A':'Player B'} value={p.id} onChange={ev=>{if(ev.target.value===other.id)(set===setA?setB:setA)(p.id);set(ev.target.value)}}>
+        {players.map(x=><option key={x.id} value={x.id}>{ur?x.fullNameUr:x.fullName} #{x.jerseyNumber}</option>)}</select>;
+      const values=p=>{
+        const s=p.historicalBaseStats,r=computePlayerRates(s);
+        return [s.matches,s.runs,s.ballsFaced?r.batSr:'—',s.wickets,s.bowling_balls?r.bowlEcon:'—',s.catches];
+      };
+      const l=values(left),r=values(right);
+      return <details className="hm-compare"><summary>{ur?'کھلاڑیوں کا موازنہ':'Compare two players'}</summary>
+        <div className="hm-pair">{choose(left,setA,right)}{choose(right,setB,left)}</div>
+        {(ur?['میچ','رنز','اسٹرائیک ریٹ','وکٹیں','اکانومی','کیچ']:['Matches','Runs','Strike rate','Wickets','Economy','Catches']).map((label,i)=><div className="compare-row" key={label}><b>{l[i]}</b><span>{label}</span><b>{r[i]}</b></div>)}
+        <div className="hm-pair"><FormLine p={left} ur={ur}/><FormLine p={right} ur={ur}/></div>
+      </details>
+    }
     function StatisticsView({ state, navigate, lang }) {
       const [sortBy, setSortBy] = useState('runs');
-      const sorted = [...state.players].sort((a, b) => (Number(b.historicalBaseStats[sortBy]) || 0) - (Number(a.historicalBaseStats[sortBy]) || 0));
-      const top6 = [...state.players].sort((a, b) => b.historicalBaseStats.runs - a.historicalBaseStats.runs).slice(0, 6);
+      const [season,setSeason]=useState(''),[format,setFormat]=useState(''),[query,setQuery]=useState('');
+      const ur=lang==='ur';
+      const seasons=React.useMemo(()=>[...new Set(state.players.flatMap(p=>(p.performances||[]).map(r=>r.season)))].filter(Boolean).sort().reverse(),[state.players]);
+      const players=React.useMemo(()=>!season&&!format?state.players:state.players.flatMap(p=>{
+        const rows=(p.performances||[]).filter(r=>(!season||r.season===season)&&(!format||r.format===format));
+        return rows.length?[{...p,performances:rows,historicalBaseStats:state.summarize(rows)}]:[];
+      }),[state.players,season,format]);
+      const sorted = players.filter(p=>(p.fullName+' '+p.fullNameUr+' #'+p.jerseyNumber).toLowerCase().includes(query.trim().toLowerCase())).sort((a, b) => (Number(b.historicalBaseStats[sortBy]) || 0) - (Number(a.historicalBaseStats[sortBy]) || 0));
+      const top6 = [...players].sort((a, b) => b.historicalBaseStats.runs - a.historicalBaseStats.runs).slice(0, 6);
       const maxRuns = Math.max(1, ...top6.map((p) => p.historicalBaseStats.runs));
 
       return (
@@ -3168,6 +3207,12 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
             </div>
           </div>
 
+          <div className="hm-insights">
+            <select aria-label="Season" value={season} onChange={e=>setSeason(e.target.value)}><option value="">{ur?'تمام سیزن':'All seasons'}</option>{seasons.map(x=><option key={x}>{x}</option>)}</select>
+            <select aria-label="Format" value={format} onChange={e=>setFormat(e.target.value)}><option value="">{ur?'تمام فارمیٹ':'All formats'}</option>{['T20','ODI','Mini','Custom','Unknown'].map(x=><option key={x}>{x}</option>)}</select>
+          </div>
+          <CompareStats players={players} ur={ur}/>
+          {!players.length&&<p>{ur?'کوئی ریکارڈ نہیں':'No player records for this selection.'}</p>}
           <div className="p-5 rounded-3xl bg-[var(--hm-card)] border border-[var(--hm-border)] space-y-3">
             <h2 className="font-black text-sm text-[var(--hm-text-accent)] inline-flex items-center gap-2">
               <Icon name="analytics" size={16} />
@@ -3189,6 +3234,8 @@ import {loadPortal, watchPortal, submitEntry} from './data.js';
           </div>
 
           <div className="p-5 rounded-3xl bg-[var(--hm-card)] border border-[var(--hm-border)] overflow-x-auto">
+            <input type="search" className="hm-stat-search" aria-label="Find player" placeholder={ur?'نام یا جرسی نمبر':'Find player by name or jersey'} value={query} onChange={e=>setQuery(e.target.value)}/>
+            {!sorted.length&&<p>{ur?'کوئی کھلاڑی نہیں':'No matching players'}</p>}
             <table className="w-full text-xs text-left">
               <thead>
                 <tr className="border-b border-[var(--hm-border)] text-[var(--hm-muted)]">

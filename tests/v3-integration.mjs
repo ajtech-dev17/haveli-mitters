@@ -60,6 +60,16 @@ for (let i = 1; i <= 12; i++)
 await run("reset role");
 await run(fs.readFileSync("sql/upgrade-v3-complete.sql", "utf8"));
 await run(fs.readFileSync("sql/upgrade-v3-complete.sql", "utf8"));
+for(let pass=0;pass<2;pass++)await run(fs.readFileSync("sql/HM-Formats.sql","utf8"));
+await as(owner);
+await run("begin");
+const saveCard=(id,revision,runs)=>q("select hm_save_formatted_match($1,$2,$3,$4) id",[id,revision,{opponent:"Test",season:"2026",status:"completed",starts_at:new Date().toISOString(),result:"won",team_runs:12,team_balls:6,team_wickets:0,opponent_runs:10,opponent_balls:6,opponent_wickets:1,published:true,overs_limit:50},JSON.stringify([{player_id:players[0],runs,balls:5,batted:true}])]);
+const testId=(await saveCard(null,0,7))[0].id;
+const saved=(await q("select revision,overs_limit from hm_matches where id=$1",[testId]))[0];
+assert.equal(saved.overs_limit,50);
+await saveCard(testId,saved.revision,8);
+assert.deepEqual(await q("select runs from hm_stats where match_id=$1",[testId]),[{runs:8}]);
+await run("rollback;reset role");
 assert.equal((await q("select count(*)::int n from hm_players"))[0].n, 12);
 await as();
 assert.equal((await q("select count(*)::int n from hm_players"))[0].n, 12);
@@ -261,6 +271,7 @@ await q("select hm_start_live($1,$2,$3,$4,$5)", [
   players.slice(0, 3),
   ["Away One", "Away Two", "Away Three"],
 ]);
+assert.equal((await q("select overs_limit from hm_matches where id=$1",[match.id]))[0].overs_limit,2);
 const view = async (id = match.id) =>
   (await q("select hm_live_view($1) v", [id]))[0].v;
 let v = await view();

@@ -6,10 +6,11 @@ const liveRequest=()=>flag('live')?api(db().rpc('hm_live_view',{p_match:null})):
 const stamp=()=>api(db().rpc('hm_policy_stamp'));
 let version, fixtures, roster;
 
+const formatOf=n=>!n?'Unknown':n===20?'T20':n===50?'ODI':n<20?'Mini':'Custom';
 function player(p,rows){
   const stats=aggregate(rows);
   return {
-    id:p.id, fullName:p.name, fullNameUr:p.name_ur||p.name, role:roles[p.role],
+    performances:rows,id:p.id, fullName:p.name, fullNameUr:p.name_ur||p.name, role:roles[p.role],
     jerseyNumber:p.jersey, photoUrl:url(p.photo_url), battingStyle:p.batting_style||'—',
     bowlingStyle:p.bowling_style||'—', isCaptain:p.leadership==='captain',
     isViceCaptain:p.leadership==='vice_captain',isPlayingXI:p.inSquad && p.status==='active',
@@ -34,7 +35,7 @@ function fixture(m,rows){
   return {id:m.id,startsAt:m.starts_at,outcome:m.result,completed:m.status==='completed',title:S.config.brand_name+' vs '+m.opponent,opponentName:m.opponent,
     opponentShort:m.opponent.slice(0,4),venue:m.venue,date:date.toLocaleDateString('en-CA',zone),
     time:date.toLocaleTimeString('en-PK',{...zone,hour:'2-digit',minute:'2-digit'}),
-    format:m.format||'CUSTOM',maxOvers:m.overs||20,clubInnings,opponentInnings,
+    format:formatOf(m.overs_limit),maxOvers:m.overs_limit||20,clubInnings,opponentInnings,
     status:m.status==='upcoming'?'Upcoming':'Completed',resultSummary:m.summary||m.result||m.status,
     liveState:{recentBalls:[]},commentary:[],currentInnings:1,battingTeam:'club',tossSummary:''};
 }
@@ -53,7 +54,7 @@ function withScore(base,v){
         batting:Object.entries(i.batters||{}).map(([id,b])=>({...b,playerId:names.get(id)||'—'})),
         bowling:Object.entries(i.bowlers||{}).map(([id,b])=>({...b,name:names.get(id)||'—',overs:overs(b.balls),legalBalls:b.balls,runs:b.conceded??b.runs}))};
     }
-    Object.assign(match,{status:'Live',maxOvers:Math.ceil(current.limit/6),currentInnings:innings.length,
+    Object.assign(match,{status:'Live',format:formatOf(Math.ceil(current.limit/6)),maxOvers:Math.ceil(current.limit/6),currentInnings:innings.length,
       battingTeam:current.side==='home'?'club':'opponent',revisedTarget:current.target,tossSummary:base.toss,
       liveState:{recentBalls:(current.recent||[]).map(b=>b.wicket?'W':String(b.runs??0)+(b.kind==='wide'?'wd':b.kind==='noball'?'nb':'')),freeHit:current.free_hit},
       resultSummary:current.target?'Target '+current.target+' · '+Math.max(0,current.target-current.runs)+' required from '+Math.max(0,current.limit-current.balls)+' balls':v.state.phase});
@@ -80,14 +81,18 @@ export async function loadPortal(){
   roster=people.sort((a,b)=>a.display_order-b.display_order||a.jersey-b.jersey);
   const allowed=new Set(people.map(p=>p.id));
   const played=new Set(games.filter(g=>g.status==='completed').map(g=>g.id));
+  const matchIndex=new Map(games.map(g=>[g.id,g]));
   const byPlayer=new Map(), byMatch=new Map();
   for(const row of stats){
     if(!allowed.has(row.player_id)||!played.has(row.match_id))continue;
+    const game=matchIndex.get(row.match_id);
+    Object.assign(row,{season:game.season,format:formatOf(game.overs_limit),vs:game.opponent,when:Date.parse(game.starts_at)});
     for(const [map,key] of [[byPlayer,row.player_id],[byMatch,row.match_id]]){
       if(!map.has(key))map.set(key,[]);
       map.get(key).push(row);
     }
   }
+  for(const rows of byPlayer.values())rows.sort((a,b)=>b.when-a.when);
   fixtures=games.filter(g=>g.status!=='upcoming'||Date.parse(g.starts_at)>=Date.now()).sort((a,b)=>a.status===b.status&&a.status==="upcoming"?Date.parse(a.starts_at)-Date.parse(b.starts_at):a.status==="upcoming"?-1:b.status==="upcoming"?1:Date.parse(b.starts_at)-Date.parse(a.starts_at)).map(m=>fixture(m,byMatch.get(m.id)||[]));
   const lines=k=>(pages[k]||'').split('\n').map(x=>x.trim()).filter(Boolean);
   const [question,...choices]=lines('poll');
@@ -110,7 +115,7 @@ export async function loadPortal(){
   });
   const gallery=media.filter(x=>x.kind==='moment').map(x=>({...x,imageUrl:url(x.url),date:x.created_at?.slice(0,10)}));
   const polls=choices.length>1?[{id:'poll',question,status:'active',options:choices.map((text,id)=>({id:String(id),text,votes:Number(counts[text])||0}))}]:[];
-  const base={language:lang(),players:roster.map(p=>player(p,byPlayer.get(p.id)||[])),
+  const base={summarize:rows=>player({},rows).historicalBaseStats,language:lang(),players:roster.map(p=>player(p,byPlayer.get(p.id)||[])),
     winRate:played.size?Math.round(100*games.filter(g=>played.has(g.id)&&g.result==='won').length/played.size)+'%':'—',
     news,sponsors,tournaments,gallery,polls,toss:c.lineup?.toss||'',
     clubSettings:{clubName:c.brand_name,clubNameUr:c.brand_name_ur,shortName:c.brand_name,logoUrl:url(c.logo_url),

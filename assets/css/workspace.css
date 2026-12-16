@@ -161,3 +161,28 @@ body.hm-desk{--line:color-mix(in srgb,var(--text) 13%,transparent);--body-font:v
 .hm-desk #modal .dialog-head{gap:6px;padding:9px}
 .hm-desk #modal .dialog-head h3{font-size:13px}
 }
+.hm-fixtures{display:grid;gap:8px;margin-top:12px}
+#find-card{margin-top:14px}
+.hm-presets,.hm-pad{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:7px;border:0;padding:0;margin:8px 0;min-width:0}
+.hm-presets legend,.hm-totals,.hm-pad output{font-size:14px;font-weight:800;color:var(--gold);padding:10px 0}
+.hm-presets button,.hm-pad button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:8px 12px;font-weight:700;cursor:pointer}
+.hm-desk :is(.hm-presets,.hm-pad,.quick-runs) button[aria-pressed=true]{background:var(--gold);color:var(--on-gold)}
+.hm-pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.hm-pad button{padding:5px}.hm-pad [data-kind=out]{border-color:#ee7165}
+.hm-pad output{grid-column:1/-1;text-align:center;background:var(--panel2);border-radius:10px}
+.hm-desk .quick-runs{gap:7px;margin:14px 0 7px}
+.hm-desk .quick-runs button{min-height:56px;padding:8px 2px}
+.hm-desk .score-scroll:not([hidden]){max-height:none;overflow:visible;border:none}
+.hm-desk .manual-grid,.hm-desk .manual-grid tbody{display:block;min-width:0;width:100%}
+.manual-grid thead,.manual-grid tr[hidden],.manual-grid tr:not(.selected) td:nth-child(n+3){display:none!important}
+.hm-desk .manual-grid tr:not([hidden]){display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;align-items:center;border:1px solid var(--line);border-radius:15px;padding:12px;margin-bottom:9px}
+.hm-desk .manual-grid tr.selected{border-color:var(--gold)}
+.hm-desk .manual-grid td{display:block;min-width:0;position:static;padding:0;border:0;white-space:normal;overflow-wrap:anywhere}
+.hm-desk .manual-grid td:first-child{grid-column:1/-2;background:transparent;font-weight:800}
+.manual-grid small{display:block;color:var(--gold);font-weight:600}
+.manual-grid tr:not(.selected) small{display:none}
+.manual-grid label{display:grid;gap:6px;font-size:12px;font-weight:700;color:var(--muted)}
+.hm-desk .manual-grid input:not([type=checkbox]){width:100%;max-width:none;min-width:0;height:42px;font-size:16px}
+.hm-desk .manual-grid input[type=checkbox]{width:23px;height:23px;accent-color:var(--gold)}
+.hm-totals:not([hidden]){display:block}
+@media(max-width:680px){.hm-desk .manual-grid tr:not([hidden]),.hm-desk .quick-runs{grid-template-columns:repeat(3,minmax(0,1fr))}.hm-desk .hm-presets button{flex:auto;font-size:13px}}

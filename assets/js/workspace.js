@@ -32,7 +32,7 @@ export function overviewHero(){
  const next=S.matches.filter(m=>m.published&&m.status==='upcoming'&&Date.parse(m.starts_at)>Date.now()).sort((a,b)=>Date.parse(a.starts_at)-Date.parse(b.starts_at))[0];
  return `<div class="control-hero"><div><small>${lang()==='ur'?'کلب مینجمنٹ':'CLUB MANAGEMENT'}</small><h2>${e(S.config.brand_name)}</h2>
  <p>${next?'Next · '+e(next.opponent)+' · '+e(new Date(next.starts_at).toLocaleString('en-PK',{timeZone:S.config.timezone||'Asia/Karachi',dateStyle:'medium',timeStyle:'short'})):'No upcoming published match'}</p>
- <div class="fast-links"><button data-jump="matches">Matches →</button><button data-jump="club">Homepage →</button><button data-jump="live">Live scoring →</button></div></div>
+ <div class="fast-links"><button id="manual-stats">Manual stats +</button><button data-jump="matches">Matches →</button><button data-jump="club">Homepage →</button><button data-jump="live">Live scoring →</button></div></div>
  <button data-jump="players" class="lineup-ring" style="--progress:${Math.min(ready/11,1)*360}deg"><span><b>${ready}/11</b>Playing XI</span></button></div>`;
 }
 export function mountWorkspace(sections,catalog){
@@ -142,6 +142,7 @@ export function mountWorkspace(sections,catalog){
    add('club','Income & expense entry','#entry','treasury transaction');
    add('club','Search messages and trials','#inbox-search','inbox');
    add('players','Squad selection and captain','#admin-search','playing 11 vice captain leadership in squad');
+   add('matches','Manual stats','#manual-stats','scorecard player performance add statistics batting bowling fielding',true);
    add('overview','Export backup','#backup','download data');
    add('club','Clean logo background','#logo-pick','remove white transparent');
    for(const [key,name] of [['access','Invitations · team access'],['location','Map · GPS · location'],['live','Live scoring · overs · runs · wickets'],['appearance','Public appearance · dark and light mode']])rows.push([name,'Shortcut',()=>{if(current()!==key)jump(key)}]);

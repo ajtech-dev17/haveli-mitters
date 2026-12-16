@@ -249,3 +249,15 @@ html:not(.dark) .hm-home .hm-tabs [aria-pressed=true],html:not(.dark) .hm-home .
 .xi-viewport[data-layout=cards] .xi-grid button>div:first-child span.right-1\.5{width:24px;height:24px}
 .xi-viewport[data-layout=cards] .xi-grid button>div:first-child span svg{width:14px;height:14px}
 .xi-viewport[data-layout=cards] .xi-grid button>div:last-child span{font-size:11px}
+.hm-insights,.hm-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.hm-insights select,.hm-compare select,.hm-stat-search{min-width:0;width:100%;padding:12px;border:1px solid var(--hm-border);border-radius:14px;color:inherit;background:var(--hm-surface);font-size:16px}
+.hm-stat-search{margin-bottom:16px}
+.hm-compare,.form-line{background:var(--hm-card);border:1px solid var(--hm-border);border-radius:20px;padding:16px}
+.hm-compare summary{cursor:pointer;font-weight:800;color:var(--hm-text-accent)}
+.hm-pair{margin-top:14px}
+.compare-row{display:grid;grid-template-columns:1fr auto 1fr;border-bottom:1px solid var(--hm-border);padding:11px 2px;text-align:center;font-variant-numeric:tabular-nums}
+.compare-row span,.form-line small{font-size:13px;color:var(--hm-muted)}
+.form-line{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:14px}
+.form-line div{display:grid;padding:7px 12px;border-radius:12px;background:var(--hm-surface);overflow-wrap:anywhere}
+.hm-pair .form-line{display:grid;gap:5px;padding:0;border:0;align-content:start}
+.hm-pair .form-line div{padding:8px}

@@ -1,3 +1,4 @@
+import {presets,manualCards} from "./match-tools.js";
 import {logoEditor} from "./logo.js";
 import {mountWorkspace,toolsBar,overviewHero} from "./workspace.js";
 import {desk} from "./desk.js";
@@ -102,6 +103,7 @@ const formSchemas = {
   ],
   matches: [
     ["audience", "Match audience", "select", ["public", "team", "admin"]],
+    ["overs_limit","Overs per innings","number"],
     ["opponent", "Opponent", "text", true],
     ["opponent_ur", "Opponent (Urdu)"],
     ["venue", "Venue"],
@@ -176,6 +178,9 @@ export async function start(list) {
       </header><div class="admin-content"  id="content"></div></div></div>`;
   const trail=[];
   let returning=false;
+  $("#content").addEventListener("click",event=>{
+    if(event.target.closest("#manual-stats"))manualStats();
+  });
   mountWorkspace(sections,()=>{
     const template=document.createElement("template");
     editClub(template,true);
@@ -240,6 +245,23 @@ function render() {
   else if (tab === "access") access();
   else account();
 }
+function manualStats(){
+  const list=S.matches.filter(m=>m.status!=="abandoned").sort((a,b)=>Date.parse(b.starts_at)-Date.parse(a.starts_at));
+  const d=dialog("Manual stats",'<p class="note">Choose an existing fixture to avoid duplicate stats. For a live scorecard use Live scoring → Reopen for correction.</p><button id="new-card" class="btn">+ New completed match</button><input type="search" id="find-card" placeholder="Search opponent, date or season" aria-label="Find match"><div class="hm-fixtures"></div>');
+  function open(m){d.close();editor("matches",{...m,status:"completed"})}
+  d.querySelector('#new-card').onclick=()=>open({season:String(new Date().getFullYear()),overs_limit:20});
+  const input=d.querySelector('#find-card');
+  input.oninput=()=>{
+    const box=d.querySelector('.hm-fixtures');box.replaceChildren();
+    for(const m of list){
+      const title=m.opponent+' · '+date(m.starts_at)+' · '+m.season+' · '+m.status;
+      if(!title.toLowerCase().includes(input.value.toLowerCase().trim()))continue;
+      const b=document.createElement('button');b.className='btn secondary';b.textContent=title;b.onclick=()=>open(m);box.append(b);
+    }
+    if(!box.children.length)box.textContent='No matching fixtures';
+  };
+  input.oninput();
+}
 function overview() {
   const sum = seasonSummary(S.matches.filter((m) => m.published));
   $("#content").innerHTML = overviewHero()+`<div class="grid cols3 desk-metrics">${[
@@ -294,6 +316,7 @@ function collection() {
       : S[table];
   $("#content").innerHTML =
     `<div class="toolbar"><input id="admin-search" type="search" placeholder="${t("Search records")}" aria-label="${t("Search records")}"><select id="publication" aria-label="${t("Status")}"><option value="">${t("All")}</option><option value="live">${t("Published")}</option><option value="draft">${t("Draft")}</option></select><button class="btn" id="add">${t(tab === "players" ? "Add player" : tab === "matches" ? "Add match" : tab === "moments" ? "Add moment" : "Add media")} +</button></div><div class="admin-card" id="records"></div>`;
+  if(table==='matches')$("#records").insertAdjacentHTML("beforebegin",'<button class="btn" id="manual-stats">Manual stats</button>');
   const tools=$("#record-tools");
   tools.append($("#admin-search").closest(".toolbar"));
   tools.hidden=false;
@@ -361,7 +384,7 @@ function collection() {
       kind: tab === "moments" ? "moment" : "audio",
       role: "batter",
       status: table === "players" ? "active" : "upcoming",
-      season: String(new Date().getFullYear()),
+      season: String(new Date().getFullYear()),overs_limit:20,
     });
   draw();
 }
@@ -398,12 +421,25 @@ function editor(table, record) {
   let edited = false;
   const scoreTable=modal.querySelector(".score-scroll");
   if(scoreTable){
+    const limit=modal.querySelector('[name=overs_limit]');
+    limit.value=record.overs_limit||'';
+    limit.placeholder='Unknown';
+    presets(limit);
+    manualCards(scoreTable);
+    const scoreStatus=modal.querySelector('[name=status]');
+    const refreshStatus=()=>{
+      scoreTable.hidden=scoreStatus.value!=='completed';
+      modal.querySelector('.hm-totals').hidden=scoreTable.hidden;
+    };
+    scoreStatus.addEventListener('change',refreshStatus);refreshStatus();
     const search=document.createElement("input");
     search.type="search";search.placeholder="Search scorecard players";search.setAttribute("aria-label",search.placeholder);
     search.addEventListener("input",event=>{
       event.stopPropagation();
       for(const row of scoreTable.querySelectorAll("[data-score-row]"))row.hidden=!row.cells[0].textContent.toLowerCase().includes(search.value.trim().toLowerCase());
     });
+    search.hidden=scoreStatus.value!=="completed";
+    scoreStatus.addEventListener("change",()=>search.hidden=scoreStatus.value!=="completed");
     scoreTable.before(search);
   }
   modal.showModal();
@@ -459,9 +495,9 @@ function editor(table, record) {
     const buttons = $$("button", f);
     buttons.forEach((b) => (b.disabled = true));
     try {
-      const payload = {};
+      const payload = {}, values=new FormData(f);
       for (const [key, label, type] of formSchemas[table]) {
-        let v = new FormData(f).get(key);
+        let v = values.get(key);
         payload[key] =
           v === ""
             ? null
@@ -515,8 +551,15 @@ function editor(table, record) {
               "Mark the players who played before publishing a completed match.",
             ),
           );
+        if(statistics.length&&payload.status!=='completed')throw Error("Set status to Completed to save player stats.");
+        if(payload.status==='completed'&&!payload.result)throw Error("Choose a match result.");
+        if(!record.id&&S.matches.some(m=>m.opponent.trim().toLowerCase()===payload.opponent?.trim().toLowerCase()&&Date.parse(m.starts_at)===Date.parse(payload.starts_at)))throw Error("This fixture already exists. Edit it in Manual stats.");
+        for(const r of statistics){
+          if(!r.batted&&(r.runs||r.balls||r.not_out||r.fours||r.sixes))throw Error("Mark Batted for players with batting stats.");
+          if(r.fours*4+r.sixes*6>r.runs)throw Error("Boundary runs exceed batter runs.");
+        }
         await api(
-          db().rpc("hm_save_match", {
+          db().rpc("hm_save_formatted_match", {
             p_id: record.id || null,
             p_revision: record.revision || 0,
             p_match: payload,
@@ -563,22 +606,23 @@ function editor(table, record) {
       render();
       toast(t(published ? "Published." : "Saved."));
     } catch (err) {
-      toast(err.message, true);
+      toast(/hm_save_formatted_match/.test(err.message)?"Run sql/HM-Formats.sql in Supabase before saving matches.":err.message, true);
     } finally {
       buttons.forEach((b) => (b.disabled = false));
     }
   };
 }
 function scoreRows(match) {
+  const indexed=new Map(S.stats.filter(s=>s.match_id===match.id).map(s=>[s.player_id,s]));
   return S.players
     .filter(
       (p) =>
         p.status !== "removed" ||
-        S.stats.some((s) => s.match_id === match.id && s.player_id === p.id),
+        indexed.has(p.id),
     )
     .map((p) => {
       const r =
-        S.stats.find((s) => s.match_id === match.id && s.player_id === p.id) ||
+        indexed.get(p.id) ||
         {};
       const check = (k, val) =>
         `<td><input type="checkbox" data-key="${k}" ${val ? "checked" : ""} aria-label="${e(p.name + " " + k)}"></td>`;
